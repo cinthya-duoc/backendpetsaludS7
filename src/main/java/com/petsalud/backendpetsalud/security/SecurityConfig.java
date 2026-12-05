@@ -58,8 +58,29 @@ public class SecurityConfig {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .headers(headers -> headers
-                        .contentSecurityPolicy(csp -> csp.policyDirectives(
-                                "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"))
+                        .addHeaderWriter((request, response) -> {
+                            String ruta = request.getServletPath();
+
+                            // Swagger necesita recursos locales para mostrar su interfaz.
+                            boolean esSwagger = ruta.equals("/swagger-ui.html")
+                                    || ruta.startsWith("/swagger-ui/");
+
+                            String politica = esSwagger
+                                    ? "default-src 'none'; "
+                                    + "script-src 'self'; "
+                                    + "style-src 'self' 'unsafe-inline'; "
+                                    + "img-src 'self' data:; "
+                                    + "font-src 'self'; "
+                                    + "connect-src 'self'; "
+                                    + "base-uri 'none'; "
+                                    + "frame-ancestors 'none'; "
+                                    + "form-action 'none'"
+                                    // Las respuestas de la API conservan la política restrictiva.
+                                    : "default-src 'none'; base-uri 'none'; "
+                                    + "frame-ancestors 'none'; form-action 'none'";
+
+                            response.setHeader("Content-Security-Policy", politica);
+                        })
                         .httpStrictTransportSecurity(hsts -> hsts
                                 .maxAgeInSeconds(31536000)
                                 .includeSubDomains(false))
@@ -70,6 +91,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/usuarios/registro").permitAll()
                 .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                 .requestMatchers("/error").permitAll()
+                        // Documentación pública: permite cargar Swagger UI y la especificación.
+                        // Esta regla no habilita el acceso a los endpoints protegidos de /api/**.
+                        .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
 
                 // 2. SOLO ADMIN
                 // Borrar cualquier recurso

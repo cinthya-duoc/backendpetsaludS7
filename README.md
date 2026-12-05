@@ -1,10 +1,10 @@
-# Backend Clínica PetSalud – Semana 6 (Seguridad y pruebas unitarias)
+# Backend Clínica PetSalud – Semana 7 (Documentación OpenAPI)
 
 Backend de la Clínica Veterinaria **PetSalud** desarrollado para la asignatura **Desarrollo Backend II (PBY2202)** de Duoc UC Online.
 
 El proyecto integra la seguridad de Semana 3 y las pruebas desarrolladas en las semanas 4 y 5. La rama `pruebas-semana6` amplía la validación de citas, expedientes médicos, mascotas y ventas, con pruebas de negocio, validaciones del modelo, autorización por método y seguridad HTTP.
 
-La carpeta local y el repositorio en GitHub se llaman `backendpetsaludS6`. La rama de esta entrega es `pruebas-semana6`.
+La carpeta local y el repositorio en GitHub se llaman `backendpetsaludS6`. La rama de Semana 7 es `documentacion-semana7`; conserva las pruebas de las semanas anteriores.
 
 Controles de seguridad implementados:
 
@@ -22,7 +22,7 @@ Controles de seguridad implementados:
 
 | Tecnología | Versión |
 |---|---|
-| Java | 17 o superior |
+| Java | 17 (versión utilizada y verificada) |
 | Spring Boot | 3.3.6 |
 | Spring Security | 6.3 |
 | Spring Data JPA / Hibernate | 6.5 |
@@ -33,6 +33,7 @@ Controles de seguridad implementados:
 | JUnit Jupiter y Mockito | Incluidos mediante `spring-boot-starter-test` (alcance `test`) |
 | Spring Security Test | Alcance `test` |
 | JaCoCo | 0.8.13 |
+| springdoc OpenAPI WebMVC UI | 2.6.0 |
 | Lombok | — |
 | Maven (wrapper incluido) | — |
 
@@ -40,7 +41,7 @@ Controles de seguridad implementados:
 
 ## Requisitos previos
 
-- Java 17 o superior (`java -version`)
+- Java 17 (`java -version` y `mvn -version`)
 - MySQL 8 en ejecución (instalado localmente o en Docker)
 - Postman, para ejecutar la colección de pruebas
 
@@ -59,7 +60,7 @@ cd /Users/lil/Instituto/backendpetsaludS6
 Para una instalación nueva desde GitHub:
 
 ```bash
-git clone --branch pruebas-semana6 https://github.com/cinthya-duoc/backendpetsaludS6.git backendpetsaludS6
+git clone --branch documentacion-semana7 https://github.com/cinthya-duoc/backendpetsaludS6.git backendpetsaludS6
 cd backendpetsaludS6
 ```
 
@@ -117,7 +118,15 @@ export SPRING_DATASOURCE_URL='jdbc:mysql://localhost:3306/letrasypapeles_db?useS
 mvn spring-boot:run
 ```
 
-`application.properties` conserva `petsalud_db` como valor predeterminado. El `export SPRING_DATASOURCE_URL` lo reemplaza por `letrasypapeles_db` en esta terminal. **Repite los dos comandos `export` al abrir una terminal nueva** antes de iniciar la API o ejecutar la suite completa. No uses `SPRING_JPA_HIBERNATE_DDL_AUTO=none` para la primera creación de tablas: al iniciar normalmente, Hibernate utiliza `update`.
+`application.properties` conserva `petsalud_db` como valor predeterminado. El `export SPRING_DATASOURCE_URL` lo reemplaza por `letrasypapeles_db` en esta terminal. **Repite los dos comandos `export` al abrir una terminal nueva** antes de iniciar la API. Para la suite completa basta seleccionar Java 17; el perfil de pruebas utiliza H2. No uses `SPRING_JPA_HIBERNATE_DDL_AUTO=none` para la primera creación de tablas: al iniciar normalmente, Hibernate utiliza `update`.
+
+Si la base existente tiene registros antiguos incompatibles con una modificación automática de columnas, inicia conservando el esquema actual:
+
+```bash
+SPRING_JPA_HIBERNATE_DDL_AUTO=none mvn spring-boot:run
+```
+
+Este es el comando utilizado en el entorno local actual. `none` requiere tablas ya creadas; las migraciones de datos se resuelven por separado. Si el puerto 8080 está ocupado, detén la instancia anterior con `Ctrl+C`.
 
 Espera el mensaje `Started BackendpetsaludApplication`. La API estará disponible en `http://localhost:8080` y el log en `logs/petsalud.log`. Mantén esa terminal abierta mientras utilizas Postman y detén la aplicación con `Ctrl+C` cuando termines.
 
@@ -125,7 +134,7 @@ También puedes usar `./mvnw spring-boot:run` en macOS/Linux (antes, `chmod +x m
 
 ### 5. Crear los usuarios de prueba
 
-El registro público siempre asigna el rol `CLIENTE`. Para tener un gerente y un empleado:
+El registro público siempre asigna el rol `CLIENTE`. Para preparar cuentas con roles `ADMIN` y `VETERINARIO`:
 
 1. Registrar ambos usuarios con `POST /api/usuarios/registro`:
    - `gerente@petsalud.cl` / `Gerente123`
@@ -138,6 +147,40 @@ UPDATE letrasypapeles_db.usuarios SET rol = 'VETERINARIO' WHERE email = 'emplead
 ```
 
 ---
+
+## Documentación OpenAPI de Semana 7
+
+Con la API iniciada, abre:
+
+- Swagger UI: <http://localhost:8080/swagger-ui/index.html> (también `/swagger-ui.html`).
+- Especificación JSON: <http://localhost:8080/v3/api-docs>.
+
+`OpenApiConfig` declara título, versión y autenticación HTTP Bearer JWT. `CitaController` documenta sus siete operaciones y `MascotaController` sus cinco operaciones con `@Tag`, `@Operation`, `@Parameter`, `@ApiResponses`, ejemplos y esquemas reutilizables. Las entidades y `ErrorResponse` añaden descripciones con `@Schema`. El personal usa los roles `VETERINARIO` y `ADMIN`.
+
+Las rutas reales son plurales y la actualización usa **PUT**. Agendar citas y cambiar su estado usan parámetros de consulta, **sin body**. Registrar y actualizar mascotas reciben JSON. Los clientes actúan sobre sus recursos; el veterinario gestiona citas y solo ADMIN elimina. La eliminación física es distinta del estado `Cancelada`.
+
+En Swagger pulsa **Authorize** e introduce solo el JWT vigente, sin `Bearer` ni comillas. Cambia de token al probar otro rol. Las rutas de documentación son públicas; la política CSP permite sus recursos únicamente en Swagger y mantiene las restricciones de la API.
+
+### Exportar e importar
+
+Desde la raíz del proyecto, con la API activa:
+
+```bash
+curl --fail --silent --show-error http://localhost:8080/v3/api-docs \
+  -o docs/semana7/petsalud-openapi-semana7.json
+```
+
+En Postman usa **Import → Files**, selecciona el JSON y elige **Postman Collection**. La colección importada conserva las rutas y ejemplos; verifica que `baseUrl` sea `http://localhost:8080`. Los ejemplos de errores son ilustrativos: el código y la ruta corresponden a cada operación y el mensaje real depende de la causa. Un `200` con `[]` es válido para listados sin coincidencias. No añadas un body a los `404` documentados sin contenido.
+
+### Verificación reproducible
+
+Importa también `docs/semana7/petsalud-semana7.postman_collection.json`. Sus 26 escenarios ejercitan las 12 operaciones asignadas y contienen 46 aserciones. Configura en Postman los valores locales `clienteToken`, `veterinarioToken` y `adminToken` con JWT nuevos de las cuentas de prueba correspondientes. La cuenta CLIENTE del entorno tiene ID 3 y posee la mascota 2; la cuenta VETERINARIO tiene ID 4. Para otra base, adapta los identificadores de los escenarios.
+
+La colección crea una mascota temporal y una cita, conserva los IDs en `mascotaId` y `citaId`, verifica casos válidos e inválidos y elimina únicamente esos dos registros al final con ADMIN. Ejecuta una sola iteración y en el orden incluido. El horario de ejemplo es futuro y debe estar disponible; actualízalo si vuelves a ejecutar en otro momento. Si la ejecución se interrumpe, revisa los IDs temporales antes de repetir. No uses la colección en producción.
+
+El 5 de diciembre de 2026 Postman Runner registró **46 aserciones aprobadas, 0 fallidas y 0 errores**, en 26 solicitudes. El resumen y la matriz están en `docs/semana7`. No se incluyen contraseñas ni tokens en el repositorio. La evidencia global es una captura del Runner; la cuenta de Postman requiere un plan de pago para exportar el detalle de la ejecución.
+
+La aplicación actual es un único backend Spring Boot organizado en controladores, servicios y repositorios sobre MySQL; OpenAPI describe la API HTTP y no implica que sus módulos estén desplegados como microservicios independientes. Las demás áreas aparecen por generación automática, pero el alcance de anotaciones y validación de esta entrega es Citas y Mascotas.
 
 ## Cómo funciona la seguridad
 
@@ -155,7 +198,7 @@ public ResponseEntity<Mascota> obtenerMascotaPorId(@PathVariable Long id) { ... 
 
 ### Respuestas de error
 
-Todos los errores usan el mismo formato JSON:
+Los errores manejados por la API usan el siguiente formato JSON; algunos GET responden `404` sin cuerpo cuando el recurso no existe:
 
 ```json
 {
@@ -185,7 +228,7 @@ Todos los errores usan el mismo formato JSON:
 
 | Rol | Descripción |
 |---|---|
-| *Visitante* (sin login) | Solo puede registrarse e iniciar sesión |
+| *Visitante* (sin login) | Registro, login y lectura de Swagger UI y OpenAPI; las rutas de negocio siguen protegidas |
 | `CLIENTE` | Dueño de mascotas. Accede únicamente a sus propios datos y al catálogo de productos |
 | `VETERINARIO` | Personal clínico. Consulta clientes y mascotas, gestiona expedientes médicos y el estado de las citas |
 | `ADMIN` | Administración. Acceso total: usuarios, productos e inventario, ventas, notificaciones, recompensas y eliminaciones |

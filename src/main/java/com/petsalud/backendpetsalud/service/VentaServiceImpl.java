@@ -8,6 +8,7 @@ import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import com.petsalud.backendpetsalud.repository.VentaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
@@ -31,6 +32,8 @@ public class VentaServiceImpl implements VentaService {
     @Autowired
     private ProductoRepository productoRepository;
 
+    // Inventario y venta forman una sola operación: un fallo revierte todas las escrituras.
+    @Transactional
     @Override
     public Venta realizarVenta(Long usuarioId, List<Long> productosIds) {
         if (productosIds == null || productosIds.isEmpty()) {

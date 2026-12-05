@@ -4,7 +4,7 @@ Backend de la Clínica Veterinaria **PetSalud** desarrollado para la asignatura 
 
 El proyecto integra la seguridad de Semana 3 y las pruebas desarrolladas en las semanas 4 y 5. La rama `pruebas-semana6` amplía la validación de citas, expedientes médicos, mascotas y ventas, con pruebas de negocio, validaciones del modelo, autorización por método y seguridad HTTP.
 
-La carpeta local y el repositorio en GitHub se llaman `backendpetsaludS6`. La rama de Semana 7 es `documentacion-semana7`; conserva las pruebas de las semanas anteriores.
+El repositorio en GitHub se llama `backendpetsaludS7`; la carpeta local se mantiene como `backendpetsaludS6`. La rama de Semana 7 es `documentacion-semana7`; conserva las pruebas de las semanas anteriores.
 
 Controles de seguridad implementados:
 
@@ -60,7 +60,7 @@ cd /Users/lil/Instituto/backendpetsaludS6
 Para una instalación nueva desde GitHub:
 
 ```bash
-git clone --branch documentacion-semana7 https://github.com/cinthya-duoc/backendpetsaludS6.git backendpetsaludS6
+git clone --branch documentacion-semana7 https://github.com/cinthya-duoc/backendpetsaludS7.git backendpetsaludS6
 cd backendpetsaludS6
 ```
 
@@ -605,3 +605,39 @@ En la verificación local, dos instancias conectadas al mismo MySQL rechazaron c
 ---
 
 **Equipo:** Cinthya Guzmán, Mercedes Malandrino y Matías Suárez – Duoc UC Online, Analista Programador
+
+
+### Profundización del feedback de Semana 6: rollback con MySQL
+
+`VentaServiceImpl.realizarVenta` usa `@Transactional`: el descuento de inventario y el registro de la venta se confirman juntos. Una excepción de ejecución revierte la operación completa.
+
+`VentaMysqlIT` es una prueba de integración adicional, separada de las 189 pruebas habituales. Requiere MySQL real y una base **exclusiva y desechable** llamada `petsalud_it_...`. No utiliza `letrasypapeles_db` ni H2. El esquema se recrea al iniciar esta prueba.
+
+- Caso de éxito: confirma la venta, sus dos asociaciones y los descuentos de ambos productos.
+- Caso de fallo: una restricción CHECK temporal de MySQL rechaza el INSERT de la venta. Un espía del repositorio fuerza previamente el envío de los UPDATE mediante `EntityManager.flush()` y después persiste la venta en MySQL real. Se verifica el stock descontado dentro de la transacción y, tras el fallo, el stock original, cero ventas y cero asociaciones mediante consultas nuevas. La restricción se elimina en `finally`.
+- La clase de pruebas no aporta una transacción envolvente: se comprueba la transacción del servicio. Esto no demuestra protección frente a ventas concurrentes.
+
+Con la base de pruebas ya creada y las variables `MYSQL_IT_URL`, `MYSQL_IT_USER` y `MYSQL_IT_PASSWORD` configuradas en tu terminal, ejecuta:
+
+```bash
+mvn -Dtest=VentaMysqlIT test
+```
+
+Ejemplo de URL: `jdbc:mysql://localhost:3306/petsalud_it_feedback_s6`. No guardes contraseñas en el repositorio. El nombre terminado en `IT` evita ejecutar esta prueba accidentalmente con `mvn test`; ejecútala explícitamente y conserva su resultado por separado del de la suite habitual.
+
+
+Verificación del feedback ejecutada el 5 de diciembre de 2026: **2 pruebas de integración aprobadas**, sin fallos ni errores, en MySQL 9.6.0 sobre `petsalud_it_feedback_s6`. Las **189 pruebas habituales** también aprobaron con `mvn verify`. La prueba de integración se ejecuta por separado; no se incluye en ese recuento ni amplía el alcance declarado de cobertura.
+
+Para configurar las variables en zsh sin escribir la contraseña en el historial:
+
+```bash
+export MYSQL_IT_URL='jdbc:mysql://localhost:3306/petsalud_it_feedback_s6'
+export MYSQL_IT_USER='petsalud_app'
+read -rs 'MYSQL_IT_PASSWORD?Contraseña de MySQL para pruebas: '
+echo
+export MYSQL_IT_PASSWORD
+mvn -Dtest=VentaMysqlIT test
+unset MYSQL_IT_PASSWORD
+```
+
+El error de restricción `rechazar_venta_it` que aparece en el log es el fallo intencional del caso de rollback; la ejecución completa debe terminar en `BUILD SUCCESS`.

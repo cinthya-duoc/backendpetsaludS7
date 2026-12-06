@@ -2,9 +2,25 @@
 
 Backend de la Clínica Veterinaria **PetSalud** desarrollado para la asignatura **Desarrollo Backend II (PBY2202)** de Duoc UC Online.
 
-El proyecto integra la seguridad de Semana 3 y las pruebas desarrolladas en las semanas 4 y 5. La rama `pruebas-semana6` amplía la validación de citas, expedientes médicos, mascotas y ventas, con pruebas de negocio, validaciones del modelo, autorización por método y seguridad HTTP.
+La entrega actual corresponde a **Semana 7: documentación y validación de la API con OpenAPI, Swagger UI y Postman**. Documenta las siete operaciones de Citas y las cinco de Mascotas. Conserva la seguridad y las pruebas de las semanas anteriores e incorpora la mejora del feedback de Semana 6: reversión del inventario cuando falla el guardado de una venta en MySQL.
 
 El repositorio en GitHub se llama `backendpetsaludS7`; la carpeta local se mantiene como `backendpetsaludS6`. La rama de Semana 7 es `documentacion-semana7`; conserva las pruebas de las semanas anteriores.
+
+### Entrega actual y resultados
+
+La versión de esta actividad está en la rama [`documentacion-semana7`](https://github.com/cinthya-duoc/backendpetsaludS7/tree/documentacion-semana7). Si la portada de GitHub muestra Semana 6, selecciona esa rama: `main` conserva la entrega anterior hasta integrar los cambios.
+
+| Verificación | Resultado registrado el 5 de diciembre de 2026 |
+|---|---|
+| Swagger UI | Doce operaciones de Citas y Mascotas documentadas y ejecutadas |
+| Postman Runner | 26 solicitudes y 46 aserciones aprobadas; 0 fallos y 0 errores |
+| Suite habitual | 189 pruebas aprobadas; contexto con H2 |
+| Integración adicional con MySQL | 2 pruebas aprobadas: venta válida y rollback ante fallo de escritura |
+| JaCoCo en ocho componentes seleccionados | 100 % de líneas (162/162) y ramas (46/46); mínimo exigido de líneas: 80 % |
+
+Los resultados corresponden a verificaciones diferentes: las dos pruebas con MySQL se ejecutan explícitamente y no se suman como pruebas unitarias a la suite habitual. La cobertura indicada no representa todo el backend.
+
+Archivos de la entrega en [`docs/semana7`](docs/semana7): especificación OpenAPI, colección de Postman sin tokens, matriz de escenarios y resúmenes de resultados. El informe Word se entrega por separado en el aula virtual, con las capturas insertadas.
 
 Controles de seguridad implementados:
 
@@ -28,7 +44,7 @@ Controles de seguridad implementados:
 | Spring Data JPA / Hibernate | 6.5 |
 | Bean Validation (`spring-boot-starter-validation`) | 3.x |
 | jjwt (Java JWT) | 0.12.6 |
-| MySQL | 8 (aplicación) |
+| MySQL | Integración de ventas verificada con 9.6.0 |
 | H2 | Base en memoria, alcance `test` |
 | JUnit Jupiter y Mockito | Incluidos mediante `spring-boot-starter-test` (alcance `test`) |
 | Spring Security Test | Alcance `test` |
@@ -42,7 +58,7 @@ Controles de seguridad implementados:
 ## Requisitos previos
 
 - Java 17 (`java -version` y `mvn -version`)
-- MySQL 8 en ejecución (instalado localmente o en Docker)
+- MySQL en ejecución (instalado localmente o en Docker); la integración de ventas se verificó con 9.6.0
 - Postman, para ejecutar la colección de pruebas
 
 ---
@@ -66,7 +82,7 @@ cd backendpetsaludS6
 
 ### 2. Preparar MySQL
 
-Inicia MySQL antes de levantar la API. La suite de pruebas usa H2 para cargar el contexto y no requiere MySQL. Este entorno utiliza **`letrasypapeles_db`**: el nombre de la base no necesita coincidir con el del proyecto.
+Inicia MySQL antes de levantar la API. La suite habitual usa H2 para cargar el contexto y no requiere MySQL; la integración opcional `VentaMysqlIT` sí requiere una base MySQL separada. Este entorno utiliza **`letrasypapeles_db`**: el nombre de la base no necesita coincidir con el del proyecto.
 
 Si esa base ya existe y tienes una cuenta con permisos, conserva ambas. Solo para una instalación nueva, ejecuta en la consola MySQL con una cuenta administradora:
 
@@ -361,7 +377,7 @@ Cuidados del registro:
 
 ---
 
-## Pruebas automatizadas y cobertura — Semana 6
+## Pruebas automatizadas y cobertura conservadas en Semana 7
 
 Las clases están en `src/test/java/com/petsalud/backendpetsalud/`, organizadas por capa. `spring-boot-starter-test` incorpora JUnit Jupiter y Mockito con alcance `test`; `spring-security-test` aporta identidades de prueba y soporte de seguridad. No es necesario declarar versiones independientes de JUnit y Mockito.
 
@@ -370,11 +386,11 @@ Las clases están en `src/test/java/com/petsalud/backendpetsalud/`, organizadas 
 | Área | Escenarios principales |
 |---|---|
 | Citas | Fecha obligatoria y no pasada, estado inicial `Agendada`, mascota y propietario existentes, propietario con ID, profesional `VETERINARIO`, conflictos de horario, estados permitidos, consultas y eliminación |
-| Expedientes | Asociación con mascota y empleado, fecha, campos clínicos obligatorios, límite de 1000 caracteres, texto permitido, consultas y eliminación |
+| Expedientes | Asociación con mascota y veterinario, fecha, campos clínicos obligatorios, límite de 1000 caracteres, texto permitido, consultas y eliminación |
 | Mascotas | Registro con propietario existente, actualización conservando propietario, citas y expedientes, consultas y eliminación |
 | Ventas | Total con `BigDecimal`, distintas escalas, productos y usuario asociados, ficha completa, listas nulas o vacías, stock agotado y validación de todo el stock antes de descontar |
 | Autorización | Accesos propios y ajenos, permisos de `CLIENTE`, `VETERINARIO` y `ADMIN`, restricciones de creación, consulta y eliminación |
-| Seguridad HTTP | Respuestas `401`, `403`, `400` y `200`; filtro JWT, token revocado, identidad del empleado y listado general de ventas reservado a ADMIN |
+| Seguridad HTTP | Respuestas `401`, `403`, `400` y `200`; filtro JWT, token revocado, identidad del veterinario y listado general de ventas reservado a ADMIN |
 | JWT real | Firma correcta e incorrecta, expiración, emisor, audiencia y cambio de credenciales, usando claves exclusivas de prueba |
 
 Los nombres `veterinarioId` y `veterinario` se conservan en el modelo y la API. El profesional asignado debe tener rol `VETERINARIO`; `ADMIN` representa al perfil administrativo. El permiso de quien solicita una operación es distinto del rol de la persona asignada al registro.
@@ -412,7 +428,7 @@ H2 se utiliza únicamente en pruebas. La API normal sigue utilizando MySQL y `le
 
 ### Resultados verificados
 
-La ejecución completa del **28 de noviembre de 2026**, tras aplicar el feedback de Semana 5, registró **189 pruebas, 0 fallos, 0 errores y 0 omitidas**. Los casos parametrizados cuentan como ejecuciones independientes. Incluye las pruebas conservadas de las semanas anteriores y las incorporaciones de Semana 6.
+La suite de Semana 6 registró **189 pruebas, 0 fallos, 0 errores y 0 omitidas** el 28 de noviembre de 2026. La regresión de Semana 7 volvió a aprobar las 189 pruebas el **5 de diciembre de 2026**. Los casos parametrizados cuentan como ejecuciones independientes. Incluye las pruebas conservadas de las semanas anteriores y las incorporaciones de Semana 6.
 
 | Clase | Ejecuciones |
 |---|---:|
@@ -454,7 +470,7 @@ open target/site/jacoco-semana6/index.html
 | Semana 5, citas y usuarios | `target/site/jacoco-citas-usuarios/index.html` |
 | Semana 4, usuarios y ventas | `target/site/jacoco-usuarios-ventas/index.html` |
 
-El resultado final de Semana 6 es **100 % de líneas (158/158) y 100 % de ramas (46/46)**. El alcance comprende exactamente:
+El resultado histórico de Semana 6 fue **100 % de líneas (158/158) y ramas (46/46)**. La regresión de Semana 7 registró **162/162 líneas y 46/46 ramas**, también al 100 %, sobre el código actualizado. Se conserva el nombre `jacoco-semana6` para el reporte porque define el mismo alcance de ocho componentes, no la semana actual del proyecto. El alcance comprende exactamente:
 
 - `CitaController` y `CitaServiceImpl`.
 - `ExpedienteMedicoController` y `ExpedienteMedicoServiceImpl`.
@@ -481,19 +497,19 @@ Las evidencias finales posteriores al feedback son `S6_54_feedback_suite_complet
 
 ### Alcance y límites de las evidencias
 
-- Las pruebas de servicio usan repositorios simulados: comprueban reglas, asociaciones y llamadas, sin demostrar persistencia real ni cascadas JPA en MySQL.
+- Las pruebas unitarias de servicio usan repositorios simulados: comprueban reglas, asociaciones y llamadas. `VentaMysqlIT`, descrita por separado, añade persistencia real y rollback de ventas con MySQL; no verifica todas las cascadas JPA ni sustituye la suite unitaria.
 - Las pruebas del modelo utilizan un Validator real. Las HTTP comprueban además el rechazo de un expediente sin diagnóstico y la aceptación de un cuerpo completo. No todas las llamadas directas al controlador activan `@Valid` o la cadena de seguridad.
 - Las pruebas de permisos activan `@PreAuthorize` con identidades simuladas. La lógica real de propiedad se prueba por separado. Las pruebas HTTP del filtro simulan el validador JWT y el almacenamiento de revocaciones; no demuestran persistencia de revocaciones tras reinicios.
-- El chequeo previo de stock evita el descuento por otro producto agotado, pero no garantiza rollback si falla un guardado ni resuelve ventas concurrentes. Faltan pruebas de integración y mecanismos transaccionales y de concurrencia adecuados.
+- La validación previa evita descontar stock si otro producto está agotado. Además, `@Transactional` y `VentaMysqlIT` verifican la reversión de ambas escrituras de inventario ante el rechazo de una venta en MySQL. Sigue pendiente comprobar y controlar las ventas concurrentes; la prueba no demuestra ese comportamiento.
 - La disponibilidad de citas compara fecha y hora exactas; no modela intervalos de duración ni evita por sí sola reservas simultáneas entre instancias.
 - `cancelarCita` elimina el registro mediante `deleteById`. Cambiar el estado a `Cancelada` conserva la cita: son operaciones diferentes.
 - Un porcentaje de cobertura alto no demuestra ausencia de defectos ni cobertura de todos los escenarios posibles.
 
 ---
 
-## Pruebas con Postman
+## Colección histórica de Postman de Semana 3
 
-La colección corresponde a la etapa de Semana 3. Después del cambio de roles, revisa sus datos y aserciones para usar `VETERINARIO` y `ADMIN`, y vuelve a ejecutarla antes de afirmar un resultado actual. Los nombres de variables como `emailGerente` y `emailEmpleado` son identificadores históricos de la colección.
+Para la actividad actual utiliza la colección y los resultados de la sección **Documentación OpenAPI de Semana 7**. La colección que sigue se conserva como antecedente y corresponde a la etapa de Semana 3. Después del cambio de roles, revisa sus datos y aserciones para usar `VETERINARIO` y `ADMIN`, y vuelve a ejecutarla antes de afirmar un resultado actual. Los nombres de variables como `emailGerente` y `emailEmpleado` son identificadores históricos de la colección.
 
 La colección `postman/PetSalud_S3_Pruebas_Propiedad.postman_collection.json` tiene 41 peticiones ordenadas en 6 carpetas:
 
@@ -520,6 +536,7 @@ Los tokens e ids se guardan automáticamente en variables. El resultado esperado
 
 ```
 src/main/java/com/petsalud/backendpetsalud/
+├── config/              # Configuración de OpenAPI y ejemplos de errores
 ├── controller/          # Endpoints REST con @PreAuthorize y @Valid (incluye AuthController)
 ├── dto/                 # LoginRequest, AuthResponse, ActualizarUsuarioRequest, ErrorResponse
 ├── entity/              # Entidades JPA con validaciones y enum Rol
@@ -536,7 +553,8 @@ src/test/java/com/petsalud/backendpetsalud/
 ├── jwt/                 # Firma, claims y credenciales con JwtUtil real
 ├── security/            # Comportamiento real de Propiedad con repositorios simulados
 └── service/             # Reglas de citas, expedientes, mascotas, usuarios y ventas
-postman/                 # Colección de pruebas de Postman
+docs/semana7/            # OpenAPI, colección actual, escenarios y resúmenes de resultados
+postman/                 # Colección histórica de seguridad de Semana 3
 .env.example             # Plantilla de variables secretas (el .env real no se sube)
 ```
 
@@ -587,7 +605,7 @@ En la verificación local, dos instancias conectadas al mismo MySQL rechazaron c
 | Exposición de datos | Contraseña `WRITE_ONLY` (nunca se devuelve); `@JsonIgnore` en relaciones; errores genéricos; emails ocultos en el log |
 | Exposición de secretos | Clave JWT y credenciales en `.env` (excluido de Git) |
 
-## Matriz de verificación del feedback
+## Matriz histórica de verificación del feedback de seguridad
 
 | Control | Escenario probado | Resultado observado |
 |---|---|---|
@@ -597,17 +615,7 @@ En la verificación local, dos instancias conectadas al mismo MySQL rechazaron c
 | Revocación de JWT | Logout y reutilización del mismo token en dos instancias, incluida una reiniciada. Cambio de contraseña. | Logout `204`; token revocado `401` en ambas instancias. Tokens anteriores al cambio de contraseña recibieron `401`. |
 | Bloqueo de login | Ocho intentos simultáneos repartidos entre dos instancias sobre la misma cuenta e IP. Reinicio con bloqueo vigente y simulación del vencimiento. | Cinco `401` y tres `429`. MySQL conservó cinco fallos y el bloqueo sobrevivió al reinicio. Al simular el vencimiento, la contraseña correcta volvió a dar `200`. |
 
-## Limitaciones y mejoras futuras
-
-- HTTPS obligatorio en producción.
-- Rotación periódica de la clave JWT.
-
----
-
-**Equipo:** Cinthya Guzmán, Mercedes Malandrino y Matías Suárez – Duoc UC Online, Analista Programador
-
-
-### Profundización del feedback de Semana 6: rollback con MySQL
+## Feedback de Semana 6 incorporado con MySQL
 
 `VentaServiceImpl.realizarVenta` usa `@Transactional`: el descuento de inventario y el registro de la venta se confirman juntos. Una excepción de ejecución revierte la operación completa.
 
@@ -641,3 +649,14 @@ unset MYSQL_IT_PASSWORD
 ```
 
 El error de restricción `rechazar_venta_it` que aparece en el log es el fallo intencional del caso de rollback; la ejecución completa debe terminar en `BUILD SUCCESS`.
+
+---
+
+## Limitaciones y mejoras futuras
+
+- HTTPS obligatorio en producción.
+- Rotación periódica de la clave JWT.
+
+---
+
+**Equipo:** Cinthya Guzmán, Mercedes Malandrino y Matías Suárez – Duoc UC Online, Analista Programador

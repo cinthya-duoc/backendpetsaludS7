@@ -4,7 +4,7 @@ Backend de la Clínica Veterinaria **PetSalud** desarrollado para la asignatura 
 
 La entrega actual corresponde a **Semana 7: documentación y validación de la API con OpenAPI, Swagger UI y Postman**. Documenta las siete operaciones de Citas y las cinco de Mascotas. Conserva la seguridad y las pruebas de las semanas anteriores e incorpora la mejora del feedback de Semana 6: reversión del inventario cuando falla el guardado de una venta en MySQL.
 
-El repositorio en GitHub se llama `backendpetsaludS7`; la carpeta local se mantiene como `backendpetsaludS6`. La rama de Semana 7 es `documentacion-semana7`; conserva las pruebas de las semanas anteriores.
+El repositorio en GitHub y la carpeta local se llaman `backendpetsaludS7`. La rama de Semana 7 es `documentacion-semana7`; conserva las pruebas de las semanas anteriores.
 
 ### Entrega actual y resultados
 
@@ -70,14 +70,14 @@ Controles de seguridad implementados:
 Si ya tienes el proyecto en este equipo, abre una terminal y ejecuta:
 
 ```bash
-cd /Users/lil/Instituto/backendpetsaludS6
+cd /Users/lil/Instituto/backendpetsaludS7
 ```
 
 Para una instalación nueva desde GitHub:
 
 ```bash
-git clone --branch documentacion-semana7 https://github.com/cinthya-duoc/backendpetsaludS7.git backendpetsaludS6
-cd backendpetsaludS6
+git clone --branch documentacion-semana7 https://github.com/cinthya-duoc/backendpetsaludS7.git backendpetsaludS7
+cd backendpetsaludS7
 ```
 
 ### 2. Preparar MySQL
@@ -119,8 +119,8 @@ Para una instalación nueva, selecciona la base y ejecuta los scripts de segurid
 
 ```sql
 USE letrasypapeles_db;
-SOURCE /Users/lil/Instituto/backendpetsaludS6/src/main/resources/db/jwt-revocations.sql;
-SOURCE /Users/lil/Instituto/backendpetsaludS6/src/main/resources/db/login-attempts.sql;
+SOURCE /Users/lil/Instituto/backendpetsaludS7/src/main/resources/db/jwt-revocations.sql;
+SOURCE /Users/lil/Instituto/backendpetsaludS7/src/main/resources/db/login-attempts.sql;
 ```
 
 Ajusta las rutas si clonaste el proyecto en otro lugar. Los scripts usan `CREATE TABLE IF NOT EXISTS`. La cuenta de la API necesita leer, insertar, actualizar y borrar en `jwt_revocations` y `auth_login_attempts`. Todas las instancias deben usar la misma base para compartir revocaciones y bloqueos.
@@ -128,7 +128,7 @@ Ajusta las rutas si clonaste el proyecto en otro lugar. Los scripts usan `CREATE
 En la **terminal de macOS**, desde la raíz del proyecto, inicia la aplicación así:
 
 ```bash
-cd /Users/lil/Instituto/backendpetsaludS6
+cd /Users/lil/Instituto/backendpetsaludS7
 export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
 export SPRING_DATASOURCE_URL='jdbc:mysql://localhost:3306/letrasypapeles_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC'
 mvn spring-boot:run

@@ -8,7 +8,7 @@ El repositorio en GitHub se llama `backendpetsaludS7`; la carpeta local se manti
 
 ### Entrega actual y resultados
 
-La versión de esta actividad está en la rama [`documentacion-semana7`](https://github.com/cinthya-duoc/backendpetsaludS7/tree/documentacion-semana7). Si la portada de GitHub muestra Semana 6, selecciona esa rama: `main` conserva la entrega anterior hasta integrar los cambios.
+La entrega de Semana 7 se integra en [`main`](https://github.com/cinthya-duoc/backendpetsaludS7/tree/main). La rama [`documentacion-semana7`](https://github.com/cinthya-duoc/backendpetsaludS7/tree/documentacion-semana7) conserva el desarrollo y las verificaciones de esta actividad.
 
 | Verificación | Resultado registrado el 5 de diciembre de 2026 |
 |---|---|

@@ -90,6 +90,18 @@ public class GlobalExceptionHandler {
         return respuesta(HttpStatus.BAD_REQUEST, ex.getMessage(), req);
     }
 
+    // 406: Accept solicita un formato que el endpoint no puede producir.
+    // La petición se rechaza antes de ejecutar el controlador o modificar datos.
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotAcceptableException.class)
+    public ResponseEntity<ErrorResponse> formatoNoAceptable(
+            org.springframework.web.HttpMediaTypeNotAcceptableException ex,
+            HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .body(ErrorResponse.of(HttpStatus.NOT_ACCEPTABLE,
+                        "Formato de respuesta no admitido. Revisa el encabezado Accept", req.getRequestURI()));
+    }
+
     // 500: cualquier otro error. Se usa solo si ningún otro calza. Registra el detalle en el log, pero no lo muestra al cliente
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> errorInterno(Exception ex, HttpServletRequest req) {

@@ -55,7 +55,8 @@ public class OpenApiConfig {
             openApi.getPaths().forEach((ruta, detalle) -> {
                 // Ajustamos únicamente las dos áreas documentadas esta semana.
                 if (!ruta.startsWith("/api/citas")
-                        && !ruta.startsWith("/api/mascotas")) {
+                        && !ruta.startsWith("/api/mascotas")
+                        && !ruta.startsWith("/api/productos")) {
                     return;
                 }
 

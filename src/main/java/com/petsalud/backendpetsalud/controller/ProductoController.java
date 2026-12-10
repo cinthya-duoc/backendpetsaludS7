@@ -6,7 +6,12 @@ import com.petsalud.backendpetsalud.service.ProductoService;
 import com.petsalud.backendpetsalud.validation.Patrones;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
+import com.petsalud.backendpetsalud.hateoas.ProductoModelAssembler;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.MediaTypes;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -35,6 +40,14 @@ public class ProductoController {
     @Autowired
     private ProductoService productoService;
 
+    @Autowired
+    private ProductoModelAssembler productoModelAssembler;
+
+    // Cada elemento conserva sus enlaces y cada colección tiene su propia ruta.
+    private CollectionModel<EntityModel<Producto>> coleccion(List<Producto> productos, org.springframework.hateoas.Link self) {
+        return CollectionModel.of(productos.stream().map(productoModelAssembler::toModel).toList(), self);
+    }
+
     @Operation(
             summary = "Registrar un producto",
             description = "Solo ADMIN puede registrar productos. "
@@ -43,27 +56,29 @@ public class ProductoController {
                     + "El precio debe ser mayor a 0 y el stock va de 0 a 100000."
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Producto registrado correctamente",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = Producto.class),
-                            examples = @ExampleObject(
-                                    name = "Producto registrado",
-                                    value = """
-                                        {
-                                          "id": 1,
-                                          "nombre": "Alimento Premium Perro Adulto",
-                                          "descripcion": "Saco de 15 kg para perros adultos",
-                                          "precio": 45990.00,
-                                          "stock": 25,
-                                          "categoria": "Alimentos"
-                                        }
-                                        """
-                            )
-                    )
-            ),
+            @ApiResponse(responseCode = "200", description = "Producto con enlaces de navegación", useReturnTypeSchema = true,
+ content = @Content(mediaType = "application/hal+json", examples = {@ExampleObject(name = "Con enlaces", value = """
+{
+  "id": 1,
+  "nombre": "Alimento Premium Perro Adulto",
+  "descripcion": "Saco de 15 kg para perros adultos",
+  "precio": 45990.0,
+  "stock": 25,
+  "categoria": "Alimentos",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/productos/1"
+    },
+    "productos": {
+      "href": "http://localhost:8080/api/productos"
+    },
+    "categoria": {
+      "href": "http://localhost:8080/api/productos/categoria?categoria=Alimentos"
+    }
+  }
+}
+""")})),
+
             @ApiResponse(
                     responseCode = "400",
                     description = "Datos inválidos, cuerpo ausente o mal formado, "
@@ -89,6 +104,8 @@ public class ProductoController {
                             schema = @Schema(implementation = ErrorResponse.class)
                     )
             ),
+            @ApiResponse(responseCode = "406", description = "Accept no admite el formato HAL del recurso",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "500",
                     description = "Error interno inesperado",
@@ -98,8 +115,8 @@ public class ProductoController {
                     )
             )
     })
-    @PostMapping
-    public ResponseEntity<Producto> agregarProducto(
+    @PostMapping(produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<EntityModel<Producto>> agregarProducto(
             // Esta anotación describe el body en Swagger.
             // Se escribe con su nombre completo para no confundirla
             // con @RequestBody de Spring, que es la que recibe el JSON.
@@ -128,7 +145,7 @@ public class ProductoController {
 
         // El servicio valida que el nombre no esté repetido antes de guardar.
         Producto nuevoProducto = productoService.agregarProducto(producto);
-        return ResponseEntity.ok(nuevoProducto);
+        return ResponseEntity.ok(productoModelAssembler.toModel(nuevoProducto));
     }
 
     @Operation(
@@ -138,27 +155,29 @@ public class ProductoController {
                     + "Si el producto no existe, responde 404 sin cuerpo."
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Producto encontrado",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = Producto.class),
-                            examples = @ExampleObject(
-                                    name = "Producto encontrado",
-                                    value = """
-                                        {
-                                          "id": 1,
-                                          "nombre": "Alimento Premium Perro Adulto",
-                                          "descripcion": "Saco de 15 kg para perros adultos",
-                                          "precio": 45990.00,
-                                          "stock": 25,
-                                          "categoria": "Alimentos"
-                                        }
-                                        """
-                            )
-                    )
-            ),
+            @ApiResponse(responseCode = "200", description = "Producto con enlaces de navegación", useReturnTypeSchema = true,
+ content = @Content(mediaType = "application/hal+json", examples = {@ExampleObject(name = "Con enlaces", value = """
+{
+  "id": 1,
+  "nombre": "Alimento Premium Perro Adulto",
+  "descripcion": "Saco de 15 kg para perros adultos",
+  "precio": 45990.0,
+  "stock": 25,
+  "categoria": "Alimentos",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/productos/1"
+    },
+    "productos": {
+      "href": "http://localhost:8080/api/productos"
+    },
+    "categoria": {
+      "href": "http://localhost:8080/api/productos/categoria?categoria=Alimentos"
+    }
+  }
+}
+""")})),
+
             @ApiResponse(
                     responseCode = "400",
                     description = "El identificador no tiene un formato numérico válido",
@@ -181,6 +200,8 @@ public class ProductoController {
                     // El controlador devuelve esta respuesta sin cuerpo.
                     content = @Content
             ),
+            @ApiResponse(responseCode = "406", description = "Accept no admite el formato HAL del recurso",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "500",
                     description = "Error interno inesperado",
@@ -190,8 +211,8 @@ public class ProductoController {
                     )
             )
     })
-    @GetMapping("/{id}")
-    public ResponseEntity<Producto> obtenerProductoPorId(
+    @GetMapping(value = "/{id}", produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<EntityModel<Producto>> obtenerProductoPorId(
             @Parameter(
                     description = "Identificador del producto que se desea consultar",
                     example = "1",
@@ -201,6 +222,7 @@ public class ProductoController {
 
         // Si existe responde 200 con el producto; si no, 404 sin cuerpo.
         return productoService.obtenerProductoPorId(id)
+                .map(productoModelAssembler::toModel)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -214,27 +236,29 @@ public class ProductoController {
                     + "con el mensaje \"Producto no encontrado\"."
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Producto actualizado correctamente",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = Producto.class),
-                            examples = @ExampleObject(
-                                    name = "Producto actualizado",
-                                    value = """
-                                        {
-                                          "id": 1,
-                                          "nombre": "Alimento Premium Perro Adulto",
-                                          "descripcion": "Saco de 15 kg para perros adultos",
-                                          "precio": 42990.00,
-                                          "stock": 40,
-                                          "categoria": "Alimentos"
-                                        }
-                                        """
-                            )
-                    )
-            ),
+            @ApiResponse(responseCode = "200", description = "Producto con enlaces de navegación", useReturnTypeSchema = true,
+ content = @Content(mediaType = "application/hal+json", examples = {@ExampleObject(name = "Con enlaces", value = """
+{
+  "id": 1,
+  "nombre": "Alimento Premium Perro Adulto",
+  "descripcion": "Saco de 15 kg para perros adultos",
+  "precio": 45990.0,
+  "stock": 25,
+  "categoria": "Alimentos",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/productos/1"
+    },
+    "productos": {
+      "href": "http://localhost:8080/api/productos"
+    },
+    "categoria": {
+      "href": "http://localhost:8080/api/productos/categoria?categoria=Alimentos"
+    }
+  }
+}
+""")})),
+
             @ApiResponse(
                     responseCode = "400",
                     description = "Datos inválidos, cuerpo ausente o mal formado, "
@@ -260,6 +284,8 @@ public class ProductoController {
                             schema = @Schema(implementation = ErrorResponse.class)
                     )
             ),
+            @ApiResponse(responseCode = "406", description = "Accept no admite el formato HAL del recurso",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "500",
                     description = "Error interno inesperado",
@@ -269,8 +295,8 @@ public class ProductoController {
                     )
             )
     })
-    @PutMapping("/{id}")
-    public ResponseEntity<Producto> actualizarProducto(
+    @PutMapping(value = "/{id}", produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<EntityModel<Producto>> actualizarProducto(
             @Parameter(
                     description = "Identificador del producto que se actualizará",
                     example = "1",
@@ -304,7 +330,7 @@ public class ProductoController {
 
         // El servicio busca el producto y reemplaza sus campos editables.
         Producto productoActualizado = productoService.actualizarProducto(id, producto);
-        return ResponseEntity.ok(productoActualizado);
+        return ResponseEntity.ok(productoModelAssembler.toModel(productoActualizado));
     }
 
     @Operation(
@@ -371,49 +397,51 @@ public class ProductoController {
     @Operation(
             summary = "Listar todos los productos",
             description = "Disponible para cualquier usuario autenticado. "
-                    + "Si no hay productos registrados, devuelve una lista vacía."
+                    + "Si no hay productos registrados, devuelve una colección HAL vacía con enlace self."
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Lista de productos; puede estar vacía",
-                    content = @Content(
-                            mediaType = "application/json",
-                            // La respuesta es una lista de productos.
-                            array = @ArraySchema(
-                                    schema = @Schema(implementation = Producto.class)
-                            ),
-                            examples = {
-                                    @ExampleObject(
-                                            name = "Con productos",
-                                            value = """
-                                                [
-                                                  {
-                                                    "id": 1,
-                                                    "nombre": "Alimento Premium Perro Adulto",
-                                                    "descripcion": "Saco de 15 kg para perros adultos",
-                                                    "precio": 45990.00,
-                                                    "stock": 25,
-                                                    "categoria": "Alimentos"
-                                                  },
-                                                  {
-                                                    "id": 2,
-                                                    "nombre": "Antipulgas Gato",
-                                                    "descripcion": "Pipeta para gatos de 2 a 5 kg",
-                                                    "precio": 8990.00,
-                                                    "stock": 4,
-                                                    "categoria": "Farmacia"
-                                                  }
-                                                ]
-                                                """
-                                    ),
-                                    @ExampleObject(
-                                            name = "Sin productos",
-                                            value = "[]"
-                                    )
-                            }
-                    )
-            ),
+            @ApiResponse(responseCode = "200", description = "Colección de productos con enlaces; puede estar vacía", useReturnTypeSchema = true,
+ content = @Content(mediaType = "application/hal+json", examples = {@ExampleObject(name = "Con enlaces", value = """
+{
+  "_embedded": {
+    "productos": [
+      {
+        "id": 1,
+        "nombre": "Alimento Premium Perro Adulto",
+        "descripcion": "Saco de 15 kg para perros adultos",
+        "precio": 45990.0,
+        "stock": 25,
+        "categoria": "Alimentos",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/productos/1"
+          },
+          "productos": {
+            "href": "http://localhost:8080/api/productos"
+          },
+          "categoria": {
+            "href": "http://localhost:8080/api/productos/categoria?categoria=Alimentos"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/productos"
+    }
+  }
+}
+"""), @ExampleObject(name = "Sin coincidencias", value = """
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/productos"
+    }
+  }
+}
+""")})),
+
             @ApiResponse(
                     responseCode = "401",
                     description = "Token ausente, inválido, vencido o revocado",
@@ -422,6 +450,8 @@ public class ProductoController {
                             schema = @Schema(implementation = ErrorResponse.class)
                     )
             ),
+            @ApiResponse(responseCode = "406", description = "Accept no admite el formato HAL del recurso",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "500",
                     description = "Error interno inesperado",
@@ -431,11 +461,11 @@ public class ProductoController {
                     )
             )
     })
-    @GetMapping
-    public ResponseEntity<List<Producto>> listarProductos() {
+    @GetMapping(produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<CollectionModel<EntityModel<Producto>>> listarProductos() {
         // Devuelve el catálogo completo.
         List<Producto> productos = productoService.listarProductos();
-        return ResponseEntity.ok(productos);
+        return ResponseEntity.ok(coleccion(productos, linkTo(methodOn(ProductoController.class).listarProductos()).withSelfRel()));
     }
 
     @Operation(
@@ -443,40 +473,51 @@ public class ProductoController {
             description = "Disponible para cualquier usuario autenticado. "
                     + "La categoría es obligatoria, de máximo 50 caracteres, "
                     + "y solo admite letras separadas por espacio o guion. "
-                    + "Si no hay coincidencias, devuelve una lista vacía."
+                    + "Si no hay coincidencias, devuelve una colección HAL vacía con enlace self."
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Productos de la categoría indicada; puede estar vacía",
-                    content = @Content(
-                            mediaType = "application/json",
-                            array = @ArraySchema(
-                                    schema = @Schema(implementation = Producto.class)
-                            ),
-                            examples = {
-                                    @ExampleObject(
-                                            name = "Con productos",
-                                            value = """
-                                                [
-                                                  {
-                                                    "id": 1,
-                                                    "nombre": "Alimento Premium Perro Adulto",
-                                                    "descripcion": "Saco de 15 kg para perros adultos",
-                                                    "precio": 45990.00,
-                                                    "stock": 25,
-                                                    "categoria": "Alimentos"
-                                                  }
-                                                ]
-                                                """
-                                    ),
-                                    @ExampleObject(
-                                            name = "Sin coincidencias",
-                                            value = "[]"
-                                    )
-                            }
-                    )
-            ),
+            @ApiResponse(responseCode = "200", description = "Colección de productos con enlaces; puede estar vacía", useReturnTypeSchema = true,
+ content = @Content(mediaType = "application/hal+json", examples = {@ExampleObject(name = "Con enlaces", value = """
+{
+  "_embedded": {
+    "productos": [
+      {
+        "id": 1,
+        "nombre": "Alimento Premium Perro Adulto",
+        "descripcion": "Saco de 15 kg para perros adultos",
+        "precio": 45990.0,
+        "stock": 25,
+        "categoria": "Alimentos",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/productos/1"
+          },
+          "productos": {
+            "href": "http://localhost:8080/api/productos"
+          },
+          "categoria": {
+            "href": "http://localhost:8080/api/productos/categoria?categoria=Alimentos"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/productos/categoria?categoria=Alimentos"
+    }
+  }
+}
+"""), @ExampleObject(name = "Sin coincidencias", value = """
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/productos/categoria?categoria=Alimentos"
+    }
+  }
+}
+""")})),
+
             @ApiResponse(
                     responseCode = "400",
                     description = "Falta la categoría o contiene números o símbolos",
@@ -493,6 +534,8 @@ public class ProductoController {
                             schema = @Schema(implementation = ErrorResponse.class)
                     )
             ),
+            @ApiResponse(responseCode = "406", description = "Accept no admite el formato HAL del recurso",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "500",
                     description = "Error interno inesperado",
@@ -502,8 +545,8 @@ public class ProductoController {
                     )
             )
     })
-    @GetMapping("/categoria")
-    public ResponseEntity<List<Producto>> listarProductosPorCategoria(
+    @GetMapping(value = "/categoria", produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<CollectionModel<EntityModel<Producto>>> listarProductosPorCategoria(
             @Parameter(
                     description = "Nombre de la categoría (solo letras)",
                     example = "Alimentos",
@@ -515,7 +558,7 @@ public class ProductoController {
 
         // Filtra el catálogo por la categoría recibida.
         List<Producto> productos = productoService.listarProductosPorCategoria(categoria);
-        return ResponseEntity.ok(productos);
+        return ResponseEntity.ok(coleccion(productos, linkTo(methodOn(ProductoController.class).listarProductosPorCategoria(categoria)).withSelfRel()));
     }
 
     @Operation(
@@ -525,37 +568,48 @@ public class ProductoController {
                     + "a la cantidad indicada (rango permitido: 0 a 100000)."
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Productos con stock bajo; puede estar vacía",
-                    content = @Content(
-                            mediaType = "application/json",
-                            array = @ArraySchema(
-                                    schema = @Schema(implementation = Producto.class)
-                            ),
-                            examples = {
-                                    @ExampleObject(
-                                            name = "Con stock bajo",
-                                            value = """
-                                                [
-                                                  {
-                                                    "id": 2,
-                                                    "nombre": "Antipulgas Gato",
-                                                    "descripcion": "Pipeta para gatos de 2 a 5 kg",
-                                                    "precio": 8990.00,
-                                                    "stock": 4,
-                                                    "categoria": "Farmacia"
-                                                  }
-                                                ]
-                                                """
-                                    ),
-                                    @ExampleObject(
-                                            name = "Sin stock bajo",
-                                            value = "[]"
-                                    )
-                            }
-                    )
-            ),
+            @ApiResponse(responseCode = "200", description = "Colección de productos con enlaces; puede estar vacía", useReturnTypeSchema = true,
+ content = @Content(mediaType = "application/hal+json", examples = {@ExampleObject(name = "Con enlaces", value = """
+{
+  "_embedded": {
+    "productos": [
+      {
+        "id": 1,
+        "nombre": "Alimento Premium Perro Adulto",
+        "descripcion": "Saco de 15 kg para perros adultos",
+        "precio": 45990.0,
+        "stock": 25,
+        "categoria": "Alimentos",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/productos/1"
+          },
+          "productos": {
+            "href": "http://localhost:8080/api/productos"
+          },
+          "categoria": {
+            "href": "http://localhost:8080/api/productos/categoria?categoria=Alimentos"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/productos/stock-bajo?cantidad=10"
+    }
+  }
+}
+"""), @ExampleObject(name = "Sin coincidencias", value = """
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/productos/stock-bajo?cantidad=10"
+    }
+  }
+}
+""")})),
+
             @ApiResponse(
                     responseCode = "400",
                     description = "Falta la cantidad, no es numérica, es negativa o supera 100000",
@@ -580,6 +634,8 @@ public class ProductoController {
                             schema = @Schema(implementation = ErrorResponse.class)
                     )
             ),
+            @ApiResponse(responseCode = "406", description = "Accept no admite el formato HAL del recurso",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "500",
                     description = "Error interno inesperado",
@@ -589,8 +645,8 @@ public class ProductoController {
                     )
             )
     })
-    @GetMapping("/stock-bajo")
-    public ResponseEntity<List<Producto>> listarProductosConStockBajo(
+    @GetMapping(value = "/stock-bajo", produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<CollectionModel<EntityModel<Producto>>> listarProductosConStockBajo(
             @Parameter(
                     description = "Umbral de stock: se listan los productos con stock menor a este valor",
                     example = "10",
@@ -602,6 +658,6 @@ public class ProductoController {
 
         // Reporte de inventario para reponer productos.
         List<Producto> productos = productoService.listarProductosConStockBajo(cantidad);
-        return ResponseEntity.ok(productos);
+        return ResponseEntity.ok(coleccion(productos, linkTo(methodOn(ProductoController.class).listarProductosConStockBajo(cantidad)).withSelfRel()));
     }
 }

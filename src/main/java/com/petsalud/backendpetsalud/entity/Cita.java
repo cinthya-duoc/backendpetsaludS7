@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.hateoas.server.core.Relation;
 
 import java.time.LocalDateTime;
 
@@ -20,6 +21,8 @@ import java.time.LocalDateTime;
         description = "Cita veterinaria asociada a una mascota "
                 + "y a un usuario con rol VETERINARIO."
 )
+// Define el nombre de los recursos dentro de las colecciones HAL.
+@Relation(itemRelation = "cita", collectionRelation = "citas")
 public class Cita {
 
     @Id
@@ -32,12 +35,14 @@ public class Cita {
     private Long id;
 
     @Schema(
+            requiredMode = Schema.RequiredMode.REQUIRED,
             description = "Fecha y hora local de la atención, sin zona horaria",
             example = "2027-01-20T10:00:00"
     )
     private LocalDateTime fechaHora;
 
     @Schema(
+            requiredMode = Schema.RequiredMode.REQUIRED,
             description = "Estado de la cita. Al agendar se asigna Agendada",
             example = "Agendada",
             allowableValues = {"Agendada", "Cancelada", "Completada"}
@@ -45,6 +50,8 @@ public class Cita {
     private String estado;
 
     @Schema(
+            requiredMode = Schema.RequiredMode.REQUIRED,
+            minLength = 1, maxLength = 200,
             description = "Motivo de la atención. Al agendar se exige "
                     + "texto no vacío, máximo 200 caracteres "
                     + "y cumplimiento del patrón de texto permitido",
@@ -55,12 +62,12 @@ public class Cita {
     // Conservamos la relación JPA con la mascota atendida.
     @ManyToOne
     @JoinColumn(name = "mascota_id")
-    @Schema(description = "Mascota que recibirá la atención")
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Mascota que recibirá la atención")
     private Mascota mascota;
 
     // El servicio comprueba que la cuenta asignada sea VETERINARIO.
     @ManyToOne
     @JoinColumn(name = "veterinario_id")
-    @Schema(description = "Usuario con rol VETERINARIO asignado a la atención")
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Usuario con rol VETERINARIO asignado a la atención")
     private Usuario veterinario;
 }

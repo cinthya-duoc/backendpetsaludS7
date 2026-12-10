@@ -1,6 +1,12 @@
 package com.petsalud.backendpetsalud.controller;
 
 import com.petsalud.backendpetsalud.entity.ExpedienteMedico;
+import com.petsalud.backendpetsalud.entity.Mascota;
+import com.petsalud.backendpetsalud.hateoas.ExpedienteMedicoModelAssembler;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.*;
 import com.petsalud.backendpetsalud.security.Propiedad;
 import com.petsalud.backendpetsalud.service.ExpedienteMedicoService;
 import org.junit.jupiter.api.Test;
@@ -24,7 +30,7 @@ class ExpedienteMedicoPermisosTest {
 
     @Configuration
     @EnableMethodSecurity
-    @Import(ExpedienteMedicoController.class)
+    @Import({ExpedienteMedicoController.class, ExpedienteMedicoModelAssembler.class})
     static class Config {
     }
 
@@ -37,6 +43,15 @@ class ExpedienteMedicoPermisosTest {
 
     @MockBean(name = "propiedad")
     private Propiedad propiedad;
+
+    @BeforeEach
+    void prepararPeticion() {
+        // Los enlaces usan el servidor de esta petición simulada.
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
+    }
+
+    @AfterEach
+    void limpiarPeticion() { RequestContextHolder.resetRequestAttributes(); }
 
     @Test
     @WithMockUser(authorities = "CLIENTE")
@@ -73,14 +88,19 @@ class ExpedienteMedicoPermisosTest {
 
         var respuesta = controlador.agregarRegistro(2L, 4L, registro);
 
-        assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertSame(registro, respuesta.getBody());
+        assertEquals(HttpStatus.CREATED, respuesta.getStatusCode());
+        assertNotNull(respuesta.getBody());
+        assertSame(registro, respuesta.getBody().getContent());
+        assertTrue(respuesta.getBody().hasLink("self"));
         verify(expedienteMedicoService)
                 .agregarRegistro(2L, 4L, registro);
     }
 
     private ExpedienteMedico registroValido() {
         ExpedienteMedico registro = new ExpedienteMedico();
+        registro.setId(10L);
+        Mascota mascota = new Mascota(); mascota.setId(2L);
+        registro.setMascota(mascota);
         registro.setDescripcion("Control general");
         registro.setDiagnostico("Paciente saludable");
         registro.setTratamiento("Mantener controles preventivos");
@@ -138,7 +158,12 @@ class ExpedienteMedicoPermisosTest {
         var respuesta = controlador.listarRegistrosPorMascota(2L);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertSame(historial, respuesta.getBody());
+        assertNotNull(respuesta.getBody());
+        assertEquals(historial, respuesta.getBody().getContent().stream()
+                .map(modelo -> modelo.getContent()).toList());
+        assertTrue(respuesta.getBody().hasLink("self"));
+        // CLIENTE no recibe el enlace a la consulta individual reservada al personal.
+        assertFalse(respuesta.getBody().getContent().iterator().next().hasLink("self"));
 
         verify(propiedad).esDuenoDeMascota(eq(2L), any());
         verify(expedienteMedicoService).listarRegistrosPorMascota(2L);
@@ -196,7 +221,9 @@ class ExpedienteMedicoPermisosTest {
         var respuesta = controlador.obtenerRegistroPorId(10L);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertSame(registro, respuesta.getBody());
+        assertNotNull(respuesta.getBody());
+        assertSame(registro, respuesta.getBody().getContent());
+        assertTrue(respuesta.getBody().hasLink("self"));
 
         verify(expedienteMedicoService).obtenerRegistroPorId(10L);
     }

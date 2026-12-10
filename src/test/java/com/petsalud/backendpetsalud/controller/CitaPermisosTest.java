@@ -1,5 +1,11 @@
 package com.petsalud.backendpetsalud.controller;
 
+import com.petsalud.backendpetsalud.hateoas.CitaModelAssembler;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import com.petsalud.backendpetsalud.security.Propiedad;
 import com.petsalud.backendpetsalud.service.CitaService;
 import org.junit.jupiter.api.Test;
@@ -30,7 +36,7 @@ class CitaPermisosTest {
 
     @Configuration
     @EnableMethodSecurity
-    @Import(CitaController.class)
+    @Import({CitaController.class, CitaModelAssembler.class})
     static class Config {
     }
 
@@ -42,6 +48,18 @@ class CitaPermisosTest {
 
     @MockBean(name = "propiedad")
     private Propiedad propiedad;
+
+    @BeforeEach
+    void prepararPeticionParaEnlaces() {
+        // Proporciona el servidor y la ruta base usados al construir los enlaces.
+        RequestContextHolder.setRequestAttributes(
+                new ServletRequestAttributes(new MockHttpServletRequest()));
+    }
+
+    @AfterEach
+    void limpiarPeticionParaEnlaces() {
+        RequestContextHolder.resetRequestAttributes();
+    }
 
     @Test
     @WithMockUser(authorities = "CLIENTE")
@@ -69,7 +87,8 @@ class CitaPermisosTest {
 
         // La autorización permite delegar el cambio al servicio.
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(cita, respuesta.getBody());
+        org.junit.jupiter.api.Assertions.assertNotNull(respuesta.getBody());
+        assertEquals(cita, respuesta.getBody().getContent());
         verify(citaService).actualizarEstadoCita(1L, "Completada");
     }
 
@@ -88,8 +107,25 @@ class CitaPermisosTest {
 
         // El rol administrativo también puede gestionar el estado.
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(cita, respuesta.getBody());
+        org.junit.jupiter.api.Assertions.assertNotNull(respuesta.getBody());
+        assertEquals(cita, respuesta.getBody().getContent());
         verify(citaService).actualizarEstadoCita(1L, "Cancelada");
     }
 
+    @Test
+    @WithMockUser(authorities = "CLIENTE")
+    void clienteNoPuedeConsultarElListadoPorVeterinario() {
+        assertThrows(AccessDeniedException.class,
+                () -> controlador.listarCitasPorVeterinario(4L));
+        verifyNoInteractions(citaService);
+    }
+
+    @Test
+    @WithMockUser(authorities = "CLIENTE")
+    void clienteNoPuedeConsultarElListadoEntreFechas() {
+        var inicio = java.time.LocalDateTime.of(2027, 2, 11, 0, 0);
+        assertThrows(AccessDeniedException.class,
+                () -> controlador.listarCitasEntreFechas(inicio, inicio.plusDays(1)));
+        verifyNoInteractions(citaService);
+    }
 }

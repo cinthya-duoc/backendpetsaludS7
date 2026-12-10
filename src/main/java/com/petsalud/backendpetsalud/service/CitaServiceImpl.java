@@ -113,7 +113,12 @@ public class CitaServiceImpl implements CitaService {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public void cancelarCita(Long id) {
+        // No dependemos del comportamiento silencioso de deleteById ante IDs ausentes.
+        if (!citaRepository.existsById(id)) {
+            throw new com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException("Recurso no encontrado");
+        }
         citaRepository.deleteById(id);
     }
 
@@ -130,6 +135,11 @@ public class CitaServiceImpl implements CitaService {
     @Override
     public List<Cita> listarCitasEntreFechas(LocalDateTime inicio, LocalDateTime fin) {
         return citaRepository.findByFechaHoraBetween(inicio, fin);
+    }
+    @Override
+    public List<Cita> listarTodasLasCitas() {
+        // findAll ya está disponible mediante JpaRepository.
+        return citaRepository.findAll();
     }
 }
 

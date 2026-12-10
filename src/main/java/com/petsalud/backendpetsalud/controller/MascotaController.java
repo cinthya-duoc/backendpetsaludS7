@@ -20,6 +20,14 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
+import com.petsalud.backendpetsalud.hateoas.MascotaModelAssembler;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.MediaTypes;
+import org.springframework.hateoas.CollectionModel;
+
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import java.util.List;
 
 @RestController
@@ -31,6 +39,9 @@ public class MascotaController {
 
     @Autowired
     private MascotaService mascotaService;
+    @Autowired
+    private MascotaModelAssembler mascotaModelAssembler;
+
 
     @Operation(
             summary = "Registrar una mascota",
@@ -41,23 +52,35 @@ public class MascotaController {
     )
     @ApiResponses({
             @ApiResponse(
-                    responseCode = "200",
-                    description = "Mascota registrada correctamente",
+                    responseCode = "201", headers = @io.swagger.v3.oas.annotations.headers.Header(
+                    name = "Location", description = "URL del recurso creado", schema = @Schema(type = "string", format = "uri")),
+                    description = "Mascota registrada con enlaces de navegación",
+                    useReturnTypeSchema = true,
                     content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = Mascota.class),
+                            mediaType = "application/hal+json",
                             examples = @ExampleObject(
-                                    name = "Mascota registrada",
+                                    name = "Mascota registrada con HATEOAS",
                                     value = """
-                                        {
-                                          "id": 2,
-                                          "nombre": "Luna",
-                                          "especie": "Canino",
-                                          "raza": "Mestizo",
-                                          "fechaNacimiento": "2020-05-10",
-                                          "sexo": "Hembra"
-                                        }
-                                        """
+{
+  "id": 10,
+  "nombre": "Luna",
+  "especie": "Canino",
+  "raza": "Mestizo",
+  "fechaNacimiento": "2020-05-10",
+  "sexo": "Hembra",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/mascotas/10"
+    },
+    "citas": {
+      "href": "http://localhost:8080/api/citas/mascota/10"
+    },
+    "expedientes": {
+      "href": "http://localhost:8080/api/expedientes/mascota/10"
+    }
+  }
+}
+"""
                             )
                     )
             ),
@@ -96,8 +119,11 @@ public class MascotaController {
             )
     })
     @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN') or @propiedad.esUsuario(#propietarioId, authentication)")
-    @PostMapping("/propietario/{propietarioId}")
-    public ResponseEntity<Mascota> registrarMascota(
+    @PostMapping(
+            value = "/propietario/{propietarioId}",
+            produces = MediaTypes.HAL_JSON_VALUE
+    )
+    public ResponseEntity<EntityModel<Mascota>> registrarMascota(
             @Parameter(
                     description = "Identificador del propietario registrado",
                     example = "3",
@@ -119,14 +145,14 @@ public class MascotaController {
                             examples = @ExampleObject(
                                     name = "Nueva mascota",
                                     value = """
-                                        {
-                                          "nombre": "Luna",
-                                          "especie": "Canino",
-                                          "raza": "Mestizo",
-                                          "fechaNacimiento": "2020-05-10",
-                                          "sexo": "Hembra"
-                                        }
-                                        """
+{
+  "nombre": "Luna",
+  "especie": "Canino",
+  "raza": "Mestizo",
+  "fechaNacimiento": "2020-05-10",
+  "sexo": "Hembra"
+}
+"""
                             )
                     )
             )
@@ -135,7 +161,11 @@ public class MascotaController {
         // El servicio asigna el propietario indicado en la ruta.
         Mascota nuevaMascota =
                 mascotaService.registrarMascota(mascota, propietarioId);
-        return ResponseEntity.ok(nuevaMascota);
+        // La mascota creada incluye enlaces para consultarla y navegar a sus recursos.
+        // La creación informa el recurso nuevo mediante 201 y Location.
+        return ResponseEntity.created(org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo(
+                org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn(MascotaController.class)
+                        .obtenerMascotaPorId(nuevaMascota.getId())).toUri()).body(mascotaModelAssembler.toModel(nuevaMascota));
     }
 
     @Operation(
@@ -148,22 +178,35 @@ public class MascotaController {
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Mascota encontrada",
+                    description = "Mascota registrada con enlaces de navegación",
+                    useReturnTypeSchema = true,
                     content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = Mascota.class),
+                            mediaType = "application/hal+json",
                             examples = @ExampleObject(
-                                    name = "Mascota encontrada",
+                                    name = "Mascota registrada con HATEOAS",
+                                    description = "El ID lo asigna el servidor. Los enlaces "
+                                            + "se generan usando ese identificador.",
                                     value = """
-                                        {
-                                          "id": 2,
-                                          "nombre": "Luna",
-                                          "especie": "Canino",
-                                          "raza": "Mestizo",
-                                          "fechaNacimiento": "2020-05-10",
-                                          "sexo": "Hembra"
-                                        }
-                                        """
+{
+  "id": 10,
+  "nombre": "Luna",
+  "especie": "Canino",
+  "raza": "Mestizo",
+  "fechaNacimiento": "2020-05-10",
+  "sexo": "Hembra",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/mascotas/10"
+    },
+    "citas": {
+      "href": "http://localhost:8080/api/citas/mascota/10"
+    },
+    "expedientes": {
+      "href": "http://localhost:8080/api/expedientes/mascota/10"
+    }
+  }
+}
+"""
                             )
                     )
             ),
@@ -206,9 +249,10 @@ public class MascotaController {
                     )
             )
     })
+
     @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN') or @propiedad.esDuenoDeMascota(#id, authentication)")
-    @GetMapping("/{id}")
-    public ResponseEntity<Mascota> obtenerMascotaPorId(
+    @GetMapping(value = "/{id}", produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<EntityModel<Mascota>> obtenerMascotaPorId(
             @Parameter(
                     description = "Identificador de la mascota que se desea consultar",
                     example = "2",
@@ -216,12 +260,17 @@ public class MascotaController {
             )
             @PathVariable Long id) {
 
-        // Conservamos la consulta y la respuesta originales.
+        // Consultamos el recurso con el servicio existente.
         return mascotaService.obtenerMascotaPorId(id)
+
+                // Añadimos los enlaces self, citas y expedientes.
+                .map(mascotaModelAssembler::toModel)
+
+                // Conservamos 200 para el recurso encontrado y 404 sin cuerpo
+                // cuando no existe, después de superar la autorización.
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
-
     @Operation(
             summary = "Actualizar los datos de una mascota",
             description = "CLIENTE solo puede actualizar sus mascotas. "
@@ -235,22 +284,33 @@ public class MascotaController {
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Mascota actualizada correctamente",
+                    description = "Mascota actualizada con enlaces de navegación",
+                    useReturnTypeSchema = true,
                     content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = Mascota.class),
+                            mediaType = "application/hal+json",
                             examples = @ExampleObject(
-                                    name = "Mascota actualizada",
+                                    name = "Mascota actualizada con HATEOAS",
                                     value = """
-                                        {
-                                          "id": 2,
-                                          "nombre": "Lunita",
-                                          "especie": "Canino",
-                                          "raza": "Mestizo",
-                                          "fechaNacimiento": "2020-05-10",
-                                          "sexo": "Hembra"
-                                        }
-                                        """
+{
+  "id": 10,
+  "nombre": "Lunita",
+  "especie": "Canino",
+  "raza": "Mestizo",
+  "fechaNacimiento": "2020-05-10",
+  "sexo": "Hembra",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/mascotas/10"
+    },
+    "citas": {
+      "href": "http://localhost:8080/api/citas/mascota/10"
+    },
+    "expedientes": {
+      "href": "http://localhost:8080/api/expedientes/mascota/10"
+    }
+  }
+}
+"""
                             )
                     )
             ),
@@ -290,8 +350,11 @@ public class MascotaController {
             )
     })
     @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN') or @propiedad.esDuenoDeMascota(#id, authentication)")
-    @PutMapping("/{id}")
-    public ResponseEntity<Mascota> actualizarMascota(
+    @PutMapping(
+            value = "/{id}",
+            produces = MediaTypes.HAL_JSON_VALUE
+    )
+    public ResponseEntity<EntityModel<Mascota>> actualizarMascota(
             @Parameter(
                     description = "Identificador de la mascota que se actualizará",
                     example = "2",
@@ -312,14 +375,14 @@ public class MascotaController {
                             examples = @ExampleObject(
                                     name = "Datos actualizados",
                                     value = """
-                                        {
-                                          "nombre": "Lunita",
-                                          "especie": "Canino",
-                                          "raza": "Mestizo",
-                                          "fechaNacimiento": "2020-05-10",
-                                          "sexo": "Hembra"
-                                        }
-                                        """
+{
+  "nombre": "Lunita",
+  "especie": "Canino",
+  "raza": "Mestizo",
+  "fechaNacimiento": "2020-05-10",
+  "sexo": "Hembra"
+}
+"""
                             )
                     )
             )
@@ -328,7 +391,8 @@ public class MascotaController {
         // El servicio actualiza los campos editables del registro existente.
         Mascota mascotaActualizada =
                 mascotaService.actualizarMascota(id, mascota);
-        return ResponseEntity.ok(mascotaActualizada);
+        // Devolvemos los datos actualizados junto con sus enlaces de navegación.
+        return ResponseEntity.ok(mascotaModelAssembler.toModel(mascotaActualizada));
     }
 
     @Operation(
@@ -340,6 +404,8 @@ public class MascotaController {
                     + "No es una desactivación ni conserva esos registros."
     )
     @ApiResponses({
+        @ApiResponse(responseCode = "404", description = "El recurso que se intenta eliminar no existe",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "204",
                     description = "Eliminación procesada, sin contenido de respuesta",
@@ -400,38 +466,65 @@ public class MascotaController {
             description = "CLIENTE solo puede consultar las mascotas "
                     + "asociadas a su propio identificador. "
                     + "VETERINARIO y ADMIN pueden consultar las de otros usuarios. "
-                    + "Si no hay mascotas, devuelve una lista vacía. "
+                    + "Devuelve una colección HAL con enlaces. "
+                    + "Si no hay mascotas, conserva el enlace self y puede omitir _embedded. "
                     + "El servicio no comprueba previamente que el propietario exista."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Lista de mascotas; puede estar vacía",
+                    description = "Colección de mascotas con enlaces de navegación",
+                    useReturnTypeSchema = true,
                     content = @Content(
-                            mediaType = "application/json",
-                            // La respuesta contiene una lista de mascotas.
-                            array = @ArraySchema(
-                                    schema = @Schema(implementation = Mascota.class)
-                            ),
+                            mediaType = "application/hal+json",
                             examples = {
                                     @ExampleObject(
                                             name = "Con mascotas",
                                             value = """
-                                                [
-                                                  {
-                                                    "id": 2,
-                                                    "nombre": "Luna",
-                                                    "especie": "Canino",
-                                                    "raza": "Mestizo",
-                                                    "fechaNacimiento": "2020-05-10",
-                                                    "sexo": "Hembra"
-                                                  }
-                                                ]
-                                                """
+{
+  "_embedded": {
+    "mascotas": [
+      {
+        "id": 2,
+        "nombre": "Luna",
+        "especie": "Canino",
+        "raza": "Mestizo",
+        "fechaNacimiento": "2020-05-10",
+        "sexo": "Hembra",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/mascotas/2"
+          },
+          "citas": {
+            "href": "http://localhost:8080/api/citas/mascota/2"
+          },
+          "expedientes": {
+            "href": "http://localhost:8080/api/expedientes/mascota/2"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/mascotas/propietario/3"
+    }
+  }
+}
+"""
                                     ),
                                     @ExampleObject(
                                             name = "Sin mascotas",
-                                            value = "[]"
+                                            description = "Conserva el enlace de la colección.",
+                                            value = """
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/mascotas/propietario/3"
+    }
+  }
+}
+"""
                                     )
                             }
                     )
@@ -471,19 +564,37 @@ public class MascotaController {
             )
     })
     @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN') or @propiedad.esUsuario(#propietarioId, authentication)")
-    @GetMapping("/propietario/{propietarioId}")
-    public ResponseEntity<List<Mascota>> listarMascotasPorPropietario(
+    @GetMapping(
+            value = "/propietario/{propietarioId}",
+            produces = MediaTypes.HAL_JSON_VALUE
+    )
+    public ResponseEntity<CollectionModel<EntityModel<Mascota>>>
+    listarMascotasPorPropietario(
             @Parameter(
-                    description = "Identificador del propietario cuyas mascotas "
-                            + "se consultan",
+                    description = "Identificador del propietario cuyas mascotas se consultan",
                     example = "3",
                     required = true
             )
             @PathVariable Long propietarioId) {
 
-        // Se conserva la consulta por propietario y su respuesta como lista.
+        // Recuperamos las mascotas con el servicio existente.
         List<Mascota> mascotas =
                 mascotaService.listarMascotasPorPropietario(propietarioId);
-        return ResponseEntity.ok(mascotas);
+
+        // Cada mascota conserva sus enlaces self, citas y expedientes.
+        List<EntityModel<Mascota>> modelos = mascotas.stream()
+                .map(mascotaModelAssembler::toModel)
+                .toList();
+
+        // El enlace self de la colección permite repetir esta consulta.
+        CollectionModel<EntityModel<Mascota>> coleccion =
+                CollectionModel.of(
+                        modelos,
+                        linkTo(methodOn(MascotaController.class)
+                                .listarMascotasPorPropietario(propietarioId))
+                                .withSelfRel()
+                );
+
+        return ResponseEntity.ok(coleccion);
     }
 }

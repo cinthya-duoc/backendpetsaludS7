@@ -1,5 +1,11 @@
 package com.petsalud.backendpetsalud.controller;
 
+import com.petsalud.backendpetsalud.hateoas.CitaModelAssembler;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import com.petsalud.backendpetsalud.entity.Cita;
 import com.petsalud.backendpetsalud.service.CitaService;
 import org.junit.jupiter.api.Test;
@@ -15,6 +21,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -30,6 +37,21 @@ class CitaControllerTest {
 
     @InjectMocks
     private CitaController controlador;
+
+    @BeforeEach
+    void prepararPeticionParaEnlaces() {
+        // Proporciona el servidor y la ruta base usados al construir los enlaces.
+        RequestContextHolder.setRequestAttributes(
+                new ServletRequestAttributes(new MockHttpServletRequest()));
+        // El ensamblador real comprueba la representación; el servicio sigue simulado.
+        org.springframework.test.util.ReflectionTestUtils.setField(
+                controlador, "citaModelAssembler", new CitaModelAssembler());
+    }
+
+    @AfterEach
+    void limpiarPeticionParaEnlaces() {
+        RequestContextHolder.resetRequestAttributes();
+    }
 
     @Test
     void devuelveLaCitaCreadaConRespuestaOk() {
@@ -50,8 +72,10 @@ class CitaControllerTest {
                 2L, 4L, fecha, "Control general"
         );
 
-        assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(cita, respuesta.getBody());
+        assertEquals(HttpStatus.CREATED, respuesta.getStatusCode());
+        assertNotNull(respuesta.getBody());
+        assertEquals(cita, respuesta.getBody().getContent());
+        org.junit.jupiter.api.Assertions.assertTrue(respuesta.getBody().hasLink("self"));
         verify(citaService).agendarCita(2L, 4L, fecha, "Control general");
     }
 
@@ -65,7 +89,9 @@ class CitaControllerTest {
         var respuesta = controlador.obtenerCitaPorId(1L);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(cita, respuesta.getBody());
+        assertNotNull(respuesta.getBody());
+        assertEquals(cita, respuesta.getBody().getContent());
+        org.junit.jupiter.api.Assertions.assertTrue(respuesta.getBody().hasLink("self"));
     }
 
     @Test
@@ -95,8 +121,9 @@ class CitaControllerTest {
 
         // Comprobar la respuesta y el estado recibido del servicio.
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(actualizada, respuesta.getBody());
-        assertEquals("Completada", respuesta.getBody().getEstado());
+        assertNotNull(respuesta.getBody());
+        assertEquals(actualizada, respuesta.getBody().getContent());
+        assertEquals("Completada", respuesta.getBody().getContent().getEstado());
         verify(citaService).actualizarEstadoCita(1L, "Completada");
     }
 
@@ -122,7 +149,10 @@ class CitaControllerTest {
         var respuesta = controlador.listarCitasPorMascota(2L);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        org.junit.jupiter.api.Assertions.assertSame(citas, respuesta.getBody());
+        assertNotNull(respuesta.getBody());
+        assertEquals(citas, respuesta.getBody().getContent().stream()
+                .map(modelo -> modelo.getContent()).toList());
+        org.junit.jupiter.api.Assertions.assertTrue(respuesta.getBody().hasLink("self"));
         verify(citaService).listarCitasPorMascota(2L);
     }
 
@@ -137,7 +167,10 @@ class CitaControllerTest {
         var respuesta = controlador.listarCitasPorVeterinario(4L);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        org.junit.jupiter.api.Assertions.assertSame(citas, respuesta.getBody());
+        assertNotNull(respuesta.getBody());
+        assertEquals(citas, respuesta.getBody().getContent().stream()
+                .map(modelo -> modelo.getContent()).toList());
+        org.junit.jupiter.api.Assertions.assertTrue(respuesta.getBody().hasLink("self"));
         verify(citaService).listarCitasPorVeterinario(4L);
     }
 
@@ -151,9 +184,11 @@ class CitaControllerTest {
 
         var respuesta = controlador.listarCitasEntreFechas(inicio, fin);
 
-        // Una consulta sin resultados responde 200 con una lista vacía.
+        // Una colección HAL vacía mantiene su enlace de consulta.
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(List.of(), respuesta.getBody());
+        assertNotNull(respuesta.getBody());
+        org.junit.jupiter.api.Assertions.assertTrue(respuesta.getBody().getContent().isEmpty());
+        org.junit.jupiter.api.Assertions.assertTrue(respuesta.getBody().hasLink("self"));
         verify(citaService).listarCitasEntreFechas(inicio, fin);
     }
 

@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.hateoas.server.core.Relation;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -24,6 +25,8 @@ import java.util.List;
                 + "en la ruta de registro; las relaciones internas "
                 + "no se incluyen en el JSON."
 )
+// Define el nombre usado para las mascotas dentro de _embedded.
+@Relation(itemRelation = "mascota", collectionRelation = "mascotas")
 public class Mascota {
 
     @Id
@@ -36,7 +39,7 @@ public class Mascota {
     private Long id;
 
     @NotBlank
-    @Size(max = 50)
+    @Size(min = 1, max = 50)
     @Pattern(
             regexp = Patrones.NOMBRE,
             message = "Solo puede contener letras"
@@ -50,7 +53,7 @@ public class Mascota {
     private String nombre;
 
     @NotBlank
-    @Size(max = 30)
+    @Size(min = 1, max = 30)
     @Pattern(
             regexp = Patrones.NOMBRE,
             message = "Solo puede contener letras"

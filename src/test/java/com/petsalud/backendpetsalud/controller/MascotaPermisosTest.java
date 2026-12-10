@@ -13,6 +13,12 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import com.petsalud.backendpetsalud.hateoas.MascotaModelAssembler;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -24,7 +30,10 @@ class MascotaPermisosTest {
 
     @Configuration
     @EnableMethodSecurity
-    @Import(MascotaController.class)
+    @Import({
+            MascotaController.class,
+            MascotaModelAssembler.class
+    })
     static class Config {
     }
 
@@ -51,7 +60,8 @@ class MascotaPermisosTest {
         var respuesta = controlador.actualizarMascota(2L, cambios);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertSame(cambios, respuesta.getBody());
+        assertNotNull(respuesta.getBody());
+        assertSame(cambios, respuesta.getBody().getContent());
 
         verify(propiedad).esDuenoDeMascota(eq(2L), any());
         verify(mascotaService).actualizarMascota(2L, cambios);
@@ -77,8 +87,12 @@ class MascotaPermisosTest {
 
     private Mascota mascotaValida() {
         Mascota mascota = new Mascota();
+
+        // Representa una mascota persistida, necesaria para construir sus enlaces.
+        mascota.setId(2L);
         mascota.setNombre("Luna");
         mascota.setEspecie("Canino");
+
         return mascota;
     }
 
@@ -130,8 +144,9 @@ class MascotaPermisosTest {
 
         var respuesta = controlador.registrarMascota(3L, mascota);
 
-        assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertSame(mascota, respuesta.getBody());
+        assertEquals(HttpStatus.CREATED, respuesta.getStatusCode());
+        assertNotNull(respuesta.getBody());
+        assertSame(mascota, respuesta.getBody().getContent());
 
         verify(propiedad).esUsuario(eq(3L), any());
         verify(mascotaService).registrarMascota(mascota, 3L);
@@ -167,7 +182,8 @@ class MascotaPermisosTest {
         var respuesta = controlador.obtenerMascotaPorId(2L);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertSame(mascota, respuesta.getBody());
+        assertNotNull(respuesta.getBody());
+        assertSame(mascota, respuesta.getBody().getContent());
         verify(mascotaService).obtenerMascotaPorId(2L);
     }
 
@@ -196,7 +212,14 @@ class MascotaPermisosTest {
         var respuesta = controlador.listarMascotasPorPropietario(3L);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertSame(mascotas, respuesta.getBody());
+        assertNotNull(respuesta.getBody());
+
+        // La colección contiene modelos HAL; comparamos sus datos con los del servicio.
+        var datos = respuesta.getBody().getContent().stream()
+                .map(modelo -> modelo.getContent())
+                .toList();
+        assertEquals(mascotas, datos);
+        assertTrue(respuesta.getBody().hasLink("self"));
 
         verify(propiedad).esUsuario(eq(3L), any());
         verify(mascotaService).listarMascotasPorPropietario(3L);
@@ -215,6 +238,20 @@ class MascotaPermisosTest {
         // No deben consultarse los datos del propietario ajeno.
         verifyNoInteractions(mascotaService);
         verify(propiedad).esUsuario(eq(5L), any());
+    }
+
+    @BeforeEach
+    void prepararContextoHttp() {
+        // Los enlaces necesitan una petición para determinar servidor y ruta base.
+        RequestContextHolder.setRequestAttributes(
+                new ServletRequestAttributes(new MockHttpServletRequest())
+        );
+    }
+
+    @AfterEach
+    void limpiarContextoHttp() {
+        // Evita compartir la petición simulada entre pruebas.
+        RequestContextHolder.resetRequestAttributes();
     }
 
 }

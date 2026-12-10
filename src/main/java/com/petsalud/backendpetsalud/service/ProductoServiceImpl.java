@@ -42,7 +42,12 @@ public class ProductoServiceImpl implements ProductoService {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public void eliminarProducto(Long id) {
+        // No dependemos del comportamiento silencioso de deleteById ante IDs ausentes.
+        if (!productoRepository.existsById(id)) {
+            throw new com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException("Recurso no encontrado");
+        }
         productoRepository.deleteById(id);
     }
 

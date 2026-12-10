@@ -46,7 +46,12 @@ public class MascotaServiceImpl implements MascotaService {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public void eliminarMascota(Long id) {
+        // No dependemos del comportamiento silencioso de deleteById ante IDs ausentes.
+        if (!mascotaRepository.existsById(id)) {
+            throw new com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException("Recurso no encontrado");
+        }
         mascotaRepository.deleteById(id);
     }
 

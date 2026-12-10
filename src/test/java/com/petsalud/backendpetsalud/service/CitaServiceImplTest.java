@@ -518,6 +518,7 @@ class CitaServiceImplTest {
 
     @Test
     void delegaLaEliminacionDeLaCitaAlRepositorio() {
+        when(citaRepository.existsById(10L)).thenReturn(true);
         citaService.cancelarCita(10L);
 
         // El método actual elimina el registro; no cambia su estado a Cancelada.

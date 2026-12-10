@@ -286,6 +286,7 @@ class ExpedienteMedicoServiceImplTest {
 
     @Test
     void delegaLaEliminacionDelRegistroAlRepositorio() {
+        when(expedienteMedicoRepository.existsById(10L)).thenReturn(true);
         expedienteMedicoService.eliminarRegistro(10L);
 
         // Verifica la delegación; no demuestra un borrado real en MySQL.

@@ -106,6 +106,13 @@
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>2.6.0</version>
         </dependency>
+        <!-- Semana 8: EntityModel y CollectionModel para enlaces dinámicos.
+             Spring Boot administra la versión compatible de Spring HATEOAS. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-hateoas</artifactId>
+        </dependency>
+
 	</dependencies>
 
 	<build>

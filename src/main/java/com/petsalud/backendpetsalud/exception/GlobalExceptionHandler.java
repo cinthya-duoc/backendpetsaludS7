@@ -32,6 +32,11 @@ public class GlobalExceptionHandler {
     @Autowired
     private ActividadSospechosaService actividadSospechosa;
 
+    @ExceptionHandler(RecursoNoEncontradoException.class)
+    public ResponseEntity<ErrorResponse> recursoNoEncontrado(RecursoNoEncontradoException ex, HttpServletRequest req) {
+        return respuesta(HttpStatus.NOT_FOUND, ex.getMessage(), req);
+    }
+
     // 409: email duplicado en el registro
     @ExceptionHandler(EmailDuplicadoException.class)
     public ResponseEntity<ErrorResponse> emailDuplicado(EmailDuplicadoException ex, HttpServletRequest req) {
@@ -88,6 +93,35 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> datosInvalidos(IllegalArgumentException ex, HttpServletRequest req) {
         return respuesta(HttpStatus.BAD_REQUEST, ex.getMessage(), req);
+    }
+
+    // 406: Accept solicita un formato que el endpoint no puede producir.
+    // La petición se rechaza antes de ejecutar el controlador o modificar datos.
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotAcceptableException.class)
+    public ResponseEntity<ErrorResponse> formatoNoAceptable(
+            org.springframework.web.HttpMediaTypeNotAcceptableException ex,
+            HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .body(ErrorResponse.of(HttpStatus.NOT_ACCEPTABLE,
+                        "Formato de respuesta no admitido. Revisa el encabezado Accept", req.getRequestURI()));
+    }
+
+    // 405: la ruta existe, pero no permite el método HTTP enviado.
+    // El encabezado Allow informa los métodos admitidos sin ejecutar la operación.
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> metodoNoPermitido(
+            org.springframework.web.HttpRequestMethodNotSupportedException ex,
+            HttpServletRequest req) {
+        org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+        if (ex.getSupportedHttpMethods() != null) {
+            headers.setAllow(ex.getSupportedHttpMethods());
+        }
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .headers(headers)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .body(ErrorResponse.of(HttpStatus.METHOD_NOT_ALLOWED,
+                        "Método HTTP no permitido para esta ruta. Revisa el encabezado Allow", req.getRequestURI()));
     }
 
     // 500: cualquier otro error. Se usa solo si ningún otro calza. Registra el detalle en el log, pero no lo muestra al cliente

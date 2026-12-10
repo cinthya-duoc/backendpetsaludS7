@@ -116,6 +116,7 @@ public class SecurityConfig {
                 // Expedientes médicos (datos clínicos sensibles)
                 .requestMatchers("/api/expedientes/**").hasAnyAuthority("VETERINARIO", "ADMIN")
                 // Gestión de citas del lado clínico
+                .requestMatchers(HttpMethod.GET, "/api/citas").hasAnyAuthority("VETERINARIO", "ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/citas/*/estado").hasAnyAuthority("VETERINARIO", "ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/citas/veterinario/**").hasAnyAuthority("VETERINARIO", "ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/citas/entre-fechas").hasAnyAuthority("VETERINARIO", "ADMIN")

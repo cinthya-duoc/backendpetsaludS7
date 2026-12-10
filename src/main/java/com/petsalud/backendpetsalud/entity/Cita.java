@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.hateoas.server.core.Relation;
 
 import java.time.LocalDateTime;
 
@@ -20,6 +21,8 @@ import java.time.LocalDateTime;
         description = "Cita veterinaria asociada a una mascota "
                 + "y a un usuario con rol VETERINARIO."
 )
+// Define el nombre de los recursos dentro de las colecciones HAL.
+@Relation(itemRelation = "cita", collectionRelation = "citas")
 public class Cita {
 
     @Id

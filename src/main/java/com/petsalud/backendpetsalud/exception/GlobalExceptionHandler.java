@@ -102,6 +102,23 @@ public class GlobalExceptionHandler {
                         "Formato de respuesta no admitido. Revisa el encabezado Accept", req.getRequestURI()));
     }
 
+    // 405: la ruta existe, pero no permite el método HTTP enviado.
+    // El encabezado Allow informa los métodos admitidos sin ejecutar la operación.
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> metodoNoPermitido(
+            org.springframework.web.HttpRequestMethodNotSupportedException ex,
+            HttpServletRequest req) {
+        org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+        if (ex.getSupportedHttpMethods() != null) {
+            headers.setAllow(ex.getSupportedHttpMethods());
+        }
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .headers(headers)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .body(ErrorResponse.of(HttpStatus.METHOD_NOT_ALLOWED,
+                        "Método HTTP no permitido para esta ruta. Revisa el encabezado Allow", req.getRequestURI()));
+    }
+
     // 500: cualquier otro error. Se usa solo si ningún otro calza. Registra el detalle en el log, pero no lo muestra al cliente
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> errorInterno(Exception ex, HttpServletRequest req) {

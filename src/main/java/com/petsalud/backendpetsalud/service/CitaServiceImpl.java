@@ -131,5 +131,10 @@ public class CitaServiceImpl implements CitaService {
     public List<Cita> listarCitasEntreFechas(LocalDateTime inicio, LocalDateTime fin) {
         return citaRepository.findByFechaHoraBetween(inicio, fin);
     }
+    @Override
+    public List<Cita> listarTodasLasCitas() {
+        // findAll ya está disponible mediante JpaRepository.
+        return citaRepository.findAll();
+    }
 }
 

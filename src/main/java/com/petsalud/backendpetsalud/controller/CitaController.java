@@ -23,6 +23,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
+import com.petsalud.backendpetsalud.hateoas.CitaModelAssembler;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.MediaTypes;
+import org.springframework.hateoas.CollectionModel;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -36,6 +43,8 @@ public class CitaController {
 
     @Autowired
     private CitaService citaService;
+    @Autowired
+    private CitaModelAssembler citaModelAssembler;
 
     // Documentación del contrato; las reglas de seguridad siguen siendo reales.
     @Operation(
@@ -49,22 +58,44 @@ public class CitaController {
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Cita creada correctamente",
+                    description = "Cita creada con enlaces de navegación",
+                    // El esquema se obtiene del retorno EntityModel<Cita>.
+                    useReturnTypeSchema = true,
                     content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = Cita.class),
+                            mediaType = "application/hal+json",
                             examples = @ExampleObject(
-                                    name = "Cita agendada",
+                                    name = "Cita agendada con HATEOAS",
+                                    description = "IDs ilustrativos y relaciones abreviadas; "
+                                            + "los enlaces reales usan los identificadores del recurso.",
                                     value = """
-                                            {
-                                              "id": 10,
-                                              "fechaHora": "2027-01-20T10:00:00",
-                                              "estado": "Agendada",
-                                              "motivo": "Control general",
-                                              "mascota": {"id": 2},
-                                              "veterinario": {"id": 4}
+                                        {
+                                          "id": 5,
+                                          "fechaHora": "2027-02-10T10:30:00",
+                                          "estado": "Agendada",
+                                          "motivo": "Control HATEOAS semana ocho",
+                                          "mascota": {
+                                            "id": 9,
+                                            "nombre": "Lunita HATEOAS"
+                                          },
+                                          "veterinario": {
+                                            "id": 4
+                                          },
+                                          "_links": {
+                                            "self": {
+                                              "href": "http://localhost:8080/api/citas/5"
+                                            },
+                                            "mascota": {
+                                              "href": "http://localhost:8080/api/mascotas/9"
+                                            },
+                                            "citas-mascota": {
+                                              "href": "http://localhost:8080/api/citas/mascota/9"
+                                            },
+                                            "expedientes-mascota": {
+                                              "href": "http://localhost:8080/api/expedientes/mascota/9"
                                             }
-                                            """
+                                          }
+                                        }
+                                        """
                             )
                     )
             ),
@@ -104,8 +135,8 @@ public class CitaController {
             )
     })
     @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN') or @propiedad.esDuenoDeMascota(#mascotaId, authentication)")
-    @PostMapping
-    public ResponseEntity<Cita> agendarCita(
+    @PostMapping(produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<EntityModel<Cita>> agendarCita(
             @Parameter(
                     description = "Identificador de la mascota que recibirá atención",
                     example = "2",
@@ -150,7 +181,8 @@ public class CitaController {
         Cita nuevaCita = citaService.agendarCita(
                 mascotaId, veterinarioId, fechaHora, motivo
         );
-        return ResponseEntity.ok(nuevaCita);
+        // Añadimos enlaces al recurso creado, conservando la lógica de agendamiento.
+        return ResponseEntity.ok(citaModelAssembler.toModel(nuevaCita));
     }
 
     @Operation(
@@ -163,10 +195,46 @@ public class CitaController {
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Cita encontrada",
+                    description = "Cita encontrada con enlaces de navegación",
+                    // Usa el esquema del retorno EntityModel<Cita>.
+                    useReturnTypeSchema = true,
                     content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = Cita.class)
+                            mediaType = "application/hal+json",
+                            examples = @ExampleObject(
+                                    name = "Cita con enlaces HATEOAS",
+                                    description = "Ejemplo abreviado de las relaciones mascota "
+                                            + "y veterinario. Los enlaces se generan con los "
+                                            + "identificadores reales y requieren autorización.",
+                                    value = """
+                            {
+                              "id": 3,
+                              "fechaHora": "2027-01-20T10:00:00",
+                              "estado": "Agendada",
+                              "motivo": "Control general",
+                              "mascota": {
+                                "id": 9,
+                                "nombre": "Lunita HATEOAS"
+                              },
+                              "veterinario": {
+                                "id": 4
+                              },
+                              "_links": {
+                                "self": {
+                                  "href": "http://localhost:8080/api/citas/3"
+                                },
+                                "mascota": {
+                                  "href": "http://localhost:8080/api/mascotas/9"
+                                },
+                                "citas-mascota": {
+                                  "href": "http://localhost:8080/api/citas/mascota/9"
+                                },
+                                "expedientes-mascota": {
+                                  "href": "http://localhost:8080/api/expedientes/mascota/9"
+                                }
+                              }
+                            }
+                            """
+                            )
                     )
             ),
             @ApiResponse(
@@ -209,17 +277,23 @@ public class CitaController {
             )
     })
     @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN') or @propiedad.esDuenoDeCita(#id, authentication)")
-    @GetMapping("/{id}")
-    public ResponseEntity<Cita> obtenerCitaPorId(
+    @GetMapping(value = "/{id}", produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<EntityModel<Cita>> obtenerCitaPorId(
             @Parameter(
                     description = "Identificador de la cita que se desea consultar",
-                    example = "10",
+                    example = "3",
                     required = true
             )
             @PathVariable Long id) {
 
-        // Se conserva la consulta y la respuesta original del controlador.
+        // Recuperamos la cita con el servicio existente.
         return citaService.obtenerCitaPorId(id)
+
+                // Añadimos los enlaces de consulta de la cita y su mascota.
+                .map(citaModelAssembler::toModel)
+
+                // Conservamos la respuesta 404 sin cuerpo para el personal
+                // autorizado cuando la cita no existe.
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -234,20 +308,42 @@ public class CitaController {
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Estado actualizado correctamente",
+                    description = "Estado actualizado con enlaces de navegación",
+                    // El esquema se obtiene del retorno EntityModel<Cita>.
+                    useReturnTypeSchema = true,
                     content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = Cita.class),
+                            mediaType = "application/hal+json",
                             examples = @ExampleObject(
-                                    name = "Cita completada",
+                                    name = "Cita completada con HATEOAS",
+                                    description = "IDs ilustrativos y relaciones abreviadas; "
+                                            + "los enlaces reales usan los identificadores del recurso.",
                                     value = """
                                         {
-                                          "id": 10,
-                                          "fechaHora": "2027-01-20T10:00:00",
+                                          "id": 5,
+                                          "fechaHora": "2027-02-10T10:30:00",
                                           "estado": "Completada",
-                                          "motivo": "Control general",
-                                          "mascota": {"id": 2},
-                                          "veterinario": {"id": 4}
+                                          "motivo": "Control HATEOAS semana ocho",
+                                          "mascota": {
+                                            "id": 9,
+                                            "nombre": "Lunita HATEOAS"
+                                          },
+                                          "veterinario": {
+                                            "id": 4
+                                          },
+                                          "_links": {
+                                            "self": {
+                                              "href": "http://localhost:8080/api/citas/5"
+                                            },
+                                            "mascota": {
+                                              "href": "http://localhost:8080/api/mascotas/9"
+                                            },
+                                            "citas-mascota": {
+                                              "href": "http://localhost:8080/api/citas/mascota/9"
+                                            },
+                                            "expedientes-mascota": {
+                                              "href": "http://localhost:8080/api/expedientes/mascota/9"
+                                            }
+                                          }
                                         }
                                         """
                             )
@@ -289,8 +385,8 @@ public class CitaController {
     })
 
     @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN')")
-    @PutMapping("/{id}/estado")
-    public ResponseEntity<Cita> actualizarEstadoCita(
+    @PutMapping(value = "/{id}/estado", produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<EntityModel<Cita>> actualizarEstadoCita(
             @Parameter(
                     description = "Identificador de la cita que se actualizará",
                     example = "10",
@@ -318,7 +414,8 @@ public class CitaController {
 
         // Se mantiene la validación y actualización del servicio existente.
         Cita citaActualizada = citaService.actualizarEstadoCita(id, estado);
-        return ResponseEntity.ok(citaActualizada);
+        // Incluimos los enlaces de consulta junto al nuevo estado de la cita.
+        return ResponseEntity.ok(citaModelAssembler.toModel(citaActualizada));
     }
 
     @Operation(
@@ -386,39 +483,81 @@ public class CitaController {
             summary = "Consultar las citas de una mascota",
             description = "CLIENTE solo puede consultar las citas de sus mascotas. "
                     + "VETERINARIO y ADMIN pueden consultar las de cualquier mascota. "
-                    + "Si no hay citas, devuelve una lista vacía. "
+                    + "Devuelve una colección HAL con enlaces. "
+                    + "Si no hay citas, conserva los enlaces y puede omitir _embedded. "
                     + "Para el cliente, una mascota ajena o inexistente produce 403."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Lista de citas; puede estar vacía",
+                    description = "Colección de citas con enlaces de navegación",
+                    // El esquema se obtiene de CollectionModel<EntityModel<Cita>>.
+                    useReturnTypeSchema = true,
                     content = @Content(
-                            mediaType = "application/json",
-                            // La respuesta es un arreglo de citas, no una cita única.
-                            array = @ArraySchema(
-                                    schema = @Schema(implementation = Cita.class)
-                            ),
+                            mediaType = "application/hal+json",
                             examples = {
-                                    @ExampleObject(
-                                            name = "Con citas",
-                                            value = """
-                                                [
-                                                  {
-                                                    "id": 10,
-                                                    "fechaHora": "2027-01-20T10:00:00",
-                                                    "estado": "Agendada",
-                                                    "motivo": "Control general",
-                                                    "mascota": {"id": 2},
-                                                    "veterinario": {"id": 4}
+                            @ExampleObject(
+                                    name = "Con citas",
+                                    description = "Relaciones mascota y veterinario abreviadas. Los enlaces usan los IDs del recurso.",
+                                    value = """
+                                        {
+                                          "_embedded": {
+                                            "citas": [
+                                              {
+                                                "id": 5,
+                                                "fechaHora": "2027-02-10T10:30:00",
+                                                "estado": "Agendada",
+                                                "motivo": "Control HATEOAS semana ocho",
+                                                "mascota": {
+                                                  "id": 9
+                                                },
+                                                "veterinario": {
+                                                  "id": 4
+                                                },
+                                                "_links": {
+                                                  "self": {
+                                                    "href": "http://localhost:8080/api/citas/5"
+                                                  },
+                                                  "mascota": {
+                                                    "href": "http://localhost:8080/api/mascotas/9"
+                                                  },
+                                                  "citas-mascota": {
+                                                    "href": "http://localhost:8080/api/citas/mascota/9"
+                                                  },
+                                                  "expedientes-mascota": {
+                                                    "href": "http://localhost:8080/api/expedientes/mascota/9"
                                                   }
-                                                ]
-                                                """
-                                    ),
-                                    @ExampleObject(
-                                            name = "Sin citas",
-                                            value = "[]"
-                                    )
+                                                }
+                                              }
+                                            ]
+                                          },
+                                          "_links": {
+                                            "self": {
+                                              "href": "http://localhost:8080/api/citas/mascota/9"
+                                            },
+                                            "mascota": {
+                                              "href": "http://localhost:8080/api/mascotas/9"
+                                            }
+                                          }
+                                        }
+                                        """
+                            ),
+                            @ExampleObject(
+                                    name = "Sin citas",
+                                    description = "La colección vacía conserva sus enlaces y puede omitir _embedded.",
+                                    value = """
+                                        {
+                                          "_links": {
+                                            "self": {
+                                              "href": "http://localhost:8080/api/citas/mascota/9"
+                                            },
+                                            "mascota": {
+                                              "href": "http://localhost:8080/api/mascotas/9"
+                                            }
+                                          }
+                                        }
+                                        """
+                            )
                             }
                     )
             ),
@@ -456,18 +595,41 @@ public class CitaController {
             )
     })
     @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN') or @propiedad.esDuenoDeMascota(#mascotaId, authentication)")
-    @GetMapping("/mascota/{mascotaId}")
-    public ResponseEntity<List<Cita>> listarCitasPorMascota(
+    @GetMapping(
+            value = "/mascota/{mascotaId}",
+            produces = MediaTypes.HAL_JSON_VALUE
+    )
+    public ResponseEntity<CollectionModel<EntityModel<Cita>>>
+    listarCitasPorMascota(
             @Parameter(
                     description = "Identificador de la mascota cuyas citas se consultan",
-                    example = "2",
+                    example = "9",
                     required = true
             )
             @PathVariable Long mascotaId) {
 
-        // Se conserva la consulta existente y su respuesta como lista.
+        // Conservamos la consulta y los controles de propiedad existentes.
         List<Cita> citas = citaService.listarCitasPorMascota(mascotaId);
-        return ResponseEntity.ok(citas);
+
+        // Cada cita recibe sus enlaces individuales y relacionados.
+        List<EntityModel<Cita>> modelos = citas.stream()
+                .map(citaModelAssembler::toModel)
+                .toList();
+
+        // La colección permite repetir la consulta y volver a la mascota.
+        CollectionModel<EntityModel<Cita>> coleccion =
+                CollectionModel.of(
+                        modelos,
+                        linkTo(methodOn(CitaController.class)
+                                .listarCitasPorMascota(mascotaId))
+                                .withSelfRel(),
+
+                        linkTo(methodOn(MascotaController.class)
+                                .obtenerMascotaPorId(mascotaId))
+                                .withRel("mascota")
+                );
+
+        return ResponseEntity.ok(coleccion);
     }
     @Operation(
             summary = "Consultar las citas de un veterinario",
@@ -480,31 +642,60 @@ public class CitaController {
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Lista de citas; puede estar vacía",
+                    description = "Colección de citas del intervalo con enlaces",
+                    useReturnTypeSchema = true,
                     content = @Content(
-                            mediaType = "application/json",
-                            array = @ArraySchema(
-                                    schema = @Schema(implementation = Cita.class)
-                            ),
+                            mediaType = "application/hal+json",
                             examples = {
                                     @ExampleObject(
                                             name = "Con citas",
+                                            description = "Datos de la cita abreviados. "
+                                                    + "self conserva los límites consultados.",
                                             value = """
-                                                [
-                                                  {
-                                                    "id": 10,
-                                                    "fechaHora": "2027-01-20T10:00:00",
-                                                    "estado": "Agendada",
-                                                    "motivo": "Control general",
-                                                    "mascota": {"id": 2},
-                                                    "veterinario": {"id": 4}
-                                                  }
-                                                ]
-                                                """
+                                    {
+                                      "_embedded": {
+                                        "citas": [
+                                          {
+                                            "id": 6,
+                                            "fechaHora": "2027-02-11T11:30:00",
+                                            "estado": "Completada",
+                                            "_links": {
+                                              "self": {
+                                                "href": "http://localhost:8080/api/citas/6"
+                                              },
+                                              "mascota": {
+                                                "href": "http://localhost:8080/api/mascotas/9"
+                                              },
+                                              "citas-mascota": {
+                                                "href": "http://localhost:8080/api/citas/mascota/9"
+                                              },
+                                              "expedientes-mascota": {
+                                                "href": "http://localhost:8080/api/expedientes/mascota/9"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "_links": {
+                                        "self": {
+                                          "href": "http://localhost:8080/api/citas/entre-fechas?inicio=2027-02-11T00:00:00&fin=2027-02-11T23:59:59"
+                                        }
+                                      }
+                                    }
+                                    """
                                     ),
                                     @ExampleObject(
                                             name = "Sin citas",
-                                            value = "[]"
+                                            description = "La colección vacía conserva self.",
+                                            value = """
+                                    {
+                                      "_links": {
+                                        "self": {
+                                          "href": "http://localhost:8080/api/citas/entre-fechas?inicio=2027-02-11T00:00:00&fin=2027-02-11T23:59:59"
+                                        }
+                                      }
+                                    }
+                                    """
                                     )
                             }
                     )
@@ -542,8 +733,13 @@ public class CitaController {
                     )
             )
     })
-    @GetMapping("/veterinario/{veterinarioId}")
-    public ResponseEntity<List<Cita>> listarCitasPorVeterinario(
+    @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN')")
+    @GetMapping(
+            value = "/veterinario/{veterinarioId}",
+            produces = MediaTypes.HAL_JSON_VALUE
+    )
+    public ResponseEntity<CollectionModel<EntityModel<Cita>>>
+    listarCitasPorVeterinario(
             @Parameter(
                     description = "Identificador del veterinario cuyas citas se consultan",
                     example = "4",
@@ -551,11 +747,25 @@ public class CitaController {
             )
             @PathVariable Long veterinarioId) {
 
-        // Los permisos de esta ruta se aplican en SecurityConfig.
-        // Conservamos la consulta existente, sin añadir validaciones nuevas.
+        // Conservamos el filtro por veterinario del servicio.
         List<Cita> citas =
                 citaService.listarCitasPorVeterinario(veterinarioId);
-        return ResponseEntity.ok(citas);
+
+        // Cada cita incorpora sus enlaces mediante el mismo ensamblador.
+        List<EntityModel<Cita>> modelos = citas.stream()
+                .map(citaModelAssembler::toModel)
+                .toList();
+
+        // self conserva el identificador utilizado para consultar la colección.
+        CollectionModel<EntityModel<Cita>> coleccion =
+                CollectionModel.of(
+                        modelos,
+                        linkTo(methodOn(CitaController.class)
+                                .listarCitasPorVeterinario(veterinarioId))
+                                .withSelfRel()
+                );
+
+        return ResponseEntity.ok(coleccion);
     }
 
     @Operation(
@@ -565,38 +775,74 @@ public class CitaController {
                     + "incluyendo ambos límites. "
                     + "Las fechas se envían como parámetros de consulta "
                     + "en formato ISO, sin zona horaria. "
-                    + "Si no hay coincidencias, devuelve una lista vacía. "
+                    + "Devuelve una colección HAL con enlaces; sin citas conserva self y puede omitir _embedded. "
                     + "Actualmente no se valida que inicio sea anterior a fin."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Lista de citas del intervalo; puede estar vacía",
+                    description = "Colección de citas del intervalo con enlaces",
+                    // Documenta el esquema real de CollectionModel<EntityModel<Cita>>.
+                    useReturnTypeSchema = true,
                     content = @Content(
-                            mediaType = "application/json",
-                            array = @ArraySchema(
-                                    schema = @Schema(implementation = Cita.class)
-                            ),
+                            mediaType = "application/hal+json",
                             examples = {
-                                    @ExampleObject(
-                                            name = "Con citas",
-                                            value = """
-                                                [
-                                                  {
-                                                    "id": 10,
-                                                    "fechaHora": "2027-01-20T10:00:00",
-                                                    "estado": "Agendada",
-                                                    "motivo": "Control general",
-                                                    "mascota": {"id": 2},
-                                                    "veterinario": {"id": 4}
+                            @ExampleObject(
+                                    name = "Con citas",
+                                    description = "Relaciones abreviadas. self conserva las fechas utilizadas en la consulta.",
+                                    value = """
+                                        {
+                                          "_embedded": {
+                                            "citas": [
+                                              {
+                                                "id": 6,
+                                                "fechaHora": "2027-02-11T11:30:00",
+                                                "estado": "Completada",
+                                                "motivo": "Control registro HATEOAS",
+                                                "mascota": {
+                                                  "id": 9
+                                                },
+                                                "veterinario": {
+                                                  "id": 4
+                                                },
+                                                "_links": {
+                                                  "self": {
+                                                    "href": "http://localhost:8080/api/citas/6"
+                                                  },
+                                                  "mascota": {
+                                                    "href": "http://localhost:8080/api/mascotas/9"
+                                                  },
+                                                  "citas-mascota": {
+                                                    "href": "http://localhost:8080/api/citas/mascota/9"
+                                                  },
+                                                  "expedientes-mascota": {
+                                                    "href": "http://localhost:8080/api/expedientes/mascota/9"
                                                   }
-                                                ]
-                                                """
-                                    ),
-                                    @ExampleObject(
-                                            name = "Sin citas",
-                                            value = "[]"
-                                    )
+                                                }
+                                              }
+                                            ]
+                                          },
+                                          "_links": {
+                                            "self": {
+                                              "href": "http://localhost:8080/api/citas/entre-fechas?inicio=2027-02-11T00:00:00&fin=2027-02-11T23:59:59"
+                                            }
+                                          }
+                                        }
+                                        """
+                            ),
+                            @ExampleObject(
+                                    name = "Sin citas",
+                                    description = "La colección vacía conserva self y puede omitir _embedded.",
+                                    value = """
+                                        {
+                                          "_links": {
+                                            "self": {
+                                              "href": "http://localhost:8080/api/citas/entre-fechas?inicio=2027-02-11T00:00:00&fin=2027-02-11T23:59:59"
+                                            }
+                                          }
+                                        }
+                                        """
+                            )
                             }
                     )
             ),
@@ -633,11 +879,16 @@ public class CitaController {
                     )
             )
     })
-    @GetMapping("/entre-fechas")
-    public ResponseEntity<List<Cita>> listarCitasEntreFechas(
+    @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN')")
+    @GetMapping(
+            value = "/entre-fechas",
+            produces = MediaTypes.HAL_JSON_VALUE
+    )
+    public ResponseEntity<CollectionModel<EntityModel<Cita>>>
+    listarCitasEntreFechas(
             @Parameter(
                     description = "Inicio del intervalo, incluido",
-                    example = "2027-01-20T00:00:00",
+                    example = "2027-02-11T00:00:00",
                     required = true
             )
             @RequestParam
@@ -646,15 +897,101 @@ public class CitaController {
 
             @Parameter(
                     description = "Fin del intervalo, incluido",
-                    example = "2027-01-20T23:59:59",
+                    example = "2027-02-11T23:59:59",
                     required = true
             )
             @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
             LocalDateTime fin) {
 
-        // Conservamos la consulta por intervalo y los permisos de SecurityConfig.
-        List<Cita> citas = citaService.listarCitasEntreFechas(inicio, fin);
-        return ResponseEntity.ok(citas);
+        // Conservamos la consulta del servicio con ambos límites.
+        List<Cita> citas =
+                citaService.listarCitasEntreFechas(inicio, fin);
+
+        // Cada resultado incluye los enlaces individuales de la cita.
+        List<EntityModel<Cita>> modelos = citas.stream()
+                .map(citaModelAssembler::toModel)
+                .toList();
+
+        // self conserva el intervalo utilizado para consultar la colección.
+        CollectionModel<EntityModel<Cita>> coleccion =
+                CollectionModel.of(
+                        modelos,
+                        linkTo(methodOn(CitaController.class)
+                                .listarCitasEntreFechas(inicio, fin))
+                                .withSelfRel()
+                );
+
+        return ResponseEntity.ok(coleccion);
+    }
+
+    @Operation(
+            summary = "Consultar todas las citas",
+            description = "Listado general reservado a VETERINARIO y ADMIN. "
+                    + "Devuelve una colección HAL con enlaces en cada cita y self para el listado. "
+                    + "Una colección vacía conserva self y puede omitir _embedded. "
+                    + "CLIENTE debe utilizar las consultas de sus propias mascotas.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Colección general de citas con enlaces",
+                    useReturnTypeSchema = true,
+                    content = @Content(mediaType = "application/hal+json", examples = {
+                            @ExampleObject(name = "Con citas", description = "Datos de cita abreviados.", value = """
+                                    {
+                                      "_embedded": {
+                                        "citas": [
+                                          {
+                                            "id": 6,
+                                            "estado": "Completada",
+                                            "_links": {
+                                              "self": {
+                                                "href": "http://localhost:8080/api/citas/6"
+                                              },
+                                              "mascota": {
+                                                "href": "http://localhost:8080/api/mascotas/9"
+                                              },
+                                              "citas-mascota": {
+                                                "href": "http://localhost:8080/api/citas/mascota/9"
+                                              },
+                                              "expedientes-mascota": {
+                                                "href": "http://localhost:8080/api/expedientes/mascota/9"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "_links": {
+                                        "self": {
+                                          "href": "http://localhost:8080/api/citas"
+                                        }
+                                      }
+                                    }
+                                    """),
+                            @ExampleObject(name = "Sin citas", value = """
+                                    {"_links":{"self":{"href":"http://localhost:8080/api/citas"}}}
+                                    """)
+                    })),
+            @ApiResponse(responseCode = "401", description = "Token ausente, inválido, vencido o revocado",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "El usuario no tiene rol VETERINARIO ni ADMIN",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "406", description = "Accept no admite el formato HAL del recurso",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Error interno inesperado",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN')")
+    @GetMapping(produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<CollectionModel<EntityModel<Cita>>> listarTodasLasCitas() {
+        // El acceso al conjunto completo requiere un rol clínico o administrativo.
+        List<EntityModel<Cita>> modelos = citaService.listarTodasLasCitas().stream()
+                .map(citaModelAssembler::toModel)
+                .toList();
+
+        // Los enlaces individuales y de colección se generan desde los controladores.
+        CollectionModel<EntityModel<Cita>> coleccion = CollectionModel.of(
+                modelos,
+                linkTo(methodOn(CitaController.class).listarTodasLasCitas()).withSelfRel()
+        );
+        return ResponseEntity.ok(coleccion);
     }
 }

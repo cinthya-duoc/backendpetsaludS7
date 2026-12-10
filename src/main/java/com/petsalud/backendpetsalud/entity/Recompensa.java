@@ -2,6 +2,7 @@ package com.petsalud.backendpetsalud.entity;
 
 
 import jakarta.persistence.*;
+import org.springframework.hateoas.server.core.Relation;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,6 +19,8 @@ import com.petsalud.backendpetsalud.validation.Patrones;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+// Nombre estable de las recompensas dentro de las colecciones HAL.
+@Relation(itemRelation = "recompensa", collectionRelation = "recompensas")
 public class Recompensa {
 
     @Id

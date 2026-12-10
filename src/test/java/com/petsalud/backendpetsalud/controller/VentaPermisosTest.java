@@ -1,5 +1,10 @@
 package com.petsalud.backendpetsalud.controller;
 
+import com.petsalud.backendpetsalud.hateoas.VentaModelAssembler;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.*;
 import com.petsalud.backendpetsalud.security.Propiedad;
 import com.petsalud.backendpetsalud.service.VentaService;
 import org.junit.jupiter.api.Test;
@@ -36,7 +41,7 @@ class VentaPermisosTest {
     // Carga la seguridad por método y el controlador sin iniciar la aplicación completa.
     @Configuration
     @EnableMethodSecurity
-    @Import(VentaController.class)
+    @Import({VentaController.class, VentaModelAssembler.class})
     static class Config {
     }
 
@@ -49,12 +54,21 @@ class VentaPermisosTest {
     @MockBean(name = "propiedad")
     private Propiedad propiedad;
 
+    @BeforeEach
+    void prepararPeticion() {
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
+    }
+    @AfterEach
+    void limpiarPeticion() { RequestContextHolder.resetRequestAttributes(); }
+
     @Test
     @WithMockUser(authorities = "CLIENTE")
     void clientePuedeComprarConSuPropioId() {
         var autenticacion = SecurityContextHolder.getContext().getAuthentication();
         when(propiedad.esUsuario(3L, autenticacion)).thenReturn(true);
 
+        when(ventaService.realizarVenta(3L, List.of(1L)))
+                .thenReturn(Venta.builder().id(10L).build());
         controlador.realizarVenta(3L, List.of(1L));
 
         verify(ventaService).realizarVenta(3L, List.of(1L));
@@ -75,6 +89,8 @@ class VentaPermisosTest {
     @Test
     @WithMockUser(authorities = "VETERINARIO")
     void empleadoPuedeRegistrarUnaVentaParaOtroUsuario() {
+        when(ventaService.realizarVenta(4L, List.of(1L)))
+                .thenReturn(Venta.builder().id(10L).build());
         controlador.realizarVenta(4L, List.of(1L));
 
         verify(ventaService).realizarVenta(4L, List.of(1L));
@@ -83,6 +99,8 @@ class VentaPermisosTest {
     @Test
     @WithMockUser(authorities = "ADMIN")
     void gerentePuedeRegistrarUnaVentaParaOtroUsuario() {
+        when(ventaService.realizarVenta(4L, List.of(1L)))
+                .thenReturn(Venta.builder().id(10L).build());
         controlador.realizarVenta(4L, List.of(1L));
 
         verify(ventaService).realizarVenta(4L, List.of(1L));
@@ -104,7 +122,8 @@ class VentaPermisosTest {
         var respuesta = controlador.obtenerVentaPorId(10L);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertSame(venta, respuesta.getBody());
+        org.junit.jupiter.api.Assertions.assertNotNull(respuesta.getBody());
+        assertSame(venta, respuesta.getBody().getContent());
 
         verify(propiedad).esDuenoDeVenta(10L, autenticacion);
         verify(ventaService).obtenerVentaPorId(10L);
@@ -159,7 +178,10 @@ class VentaPermisosTest {
         var respuesta = controlador.listarVentasPorUsuario(3L);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertSame(ventas, respuesta.getBody());
+        org.junit.jupiter.api.Assertions.assertNotNull(respuesta.getBody());
+        assertEquals(ventas, respuesta.getBody().getContent().stream()
+                .map(modelo -> modelo.getContent()).toList());
+        org.junit.jupiter.api.Assertions.assertTrue(respuesta.getBody().hasLink("self"));
 
         verify(propiedad).esUsuario(3L, autenticacion);
         verify(ventaService).listarVentasPorUsuario(3L);
@@ -183,4 +205,29 @@ class VentaPermisosTest {
         verify(propiedad).esUsuario(5L, autenticacion);
     }
 
+    @Test
+    @WithMockUser(authorities = "CLIENTE")
+    void clienteNoPuedeConsultarTodasLasVentasPorMetodo() {
+        assertThrows(AccessDeniedException.class, () -> controlador.listarTodasLasVentas());
+        verifyNoInteractions(ventaService);
+    }
+
+    @Test
+    @WithMockUser(authorities = "VETERINARIO")
+    void veterinarioNoPuedeConsultarTodasLasVentasPorMetodo() {
+        assertThrows(AccessDeniedException.class, () -> controlador.listarTodasLasVentas());
+        verifyNoInteractions(ventaService);
+    }
+
+    @Test
+    @WithMockUser(authorities = "ADMIN")
+    void administradorRecibeListadoGeneralHal() {
+        when(ventaService.listarTodasLasVentas()).thenReturn(List.of(Venta.builder().id(10L).build()));
+        var respuesta = controlador.listarTodasLasVentas();
+        assertEquals(HttpStatus.OK, respuesta.getStatusCode());
+        org.junit.jupiter.api.Assertions.assertNotNull(respuesta.getBody());
+        assertEquals("http://localhost/api/ventas", respuesta.getBody().getRequiredLink("self").getHref());
+        org.junit.jupiter.api.Assertions.assertTrue(respuesta.getBody().getContent().iterator().next().hasLink("ventas"));
+        verify(ventaService).listarTodasLasVentas();
+    }
 }

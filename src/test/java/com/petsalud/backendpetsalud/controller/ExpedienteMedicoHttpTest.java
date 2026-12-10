@@ -1,6 +1,7 @@
 package com.petsalud.backendpetsalud.controller;
 
 import com.petsalud.backendpetsalud.hateoas.ExpedienteMedicoModelAssembler;
+import com.petsalud.backendpetsalud.hateoas.VentaModelAssembler;
 import com.petsalud.backendpetsalud.entity.Mascota;
 import com.petsalud.backendpetsalud.jwt.JwtAuthFilter;
 import com.petsalud.backendpetsalud.jwt.JwtRevocations;
@@ -33,6 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         VentaController.class
 })
 @Import({
+        VentaModelAssembler.class,
         ExpedienteMedicoModelAssembler.class,
         SecurityConfig.class,
         JwtAuthFilter.class,
@@ -317,7 +319,9 @@ class ExpedienteMedicoHttpTest {
 
         mockMvc.perform(get("/api/ventas"))
                 .andExpect(status().isOk())
-                .andExpect(content().json("[]"));
+                 .andExpect(content().contentTypeCompatibleWith("application/hal+json"))
+                .andExpect(jsonPath("$._links.self.href").value("http://localhost/api/ventas"))
+                .andExpect(jsonPath("$._embedded.ventas").doesNotExist());
 
         verify(ventaService).listarTodasLasVentas();
     }
@@ -366,5 +370,50 @@ class ExpedienteMedicoHttpTest {
         return ExpedienteMedico.builder().id(10L).mascota(mascota)
                 .descripcion("Control general").diagnostico("Paciente saludable")
                 .tratamiento("Mantener controles preventivos").build();
+    }
+    @Test
+    @WithMockUser(authorities = "CLIENTE")
+    void clienteRecibeVentasPropiasConEnlacesAProductosSinListadoGeneral() throws Exception {
+        when(propiedad.esUsuario(org.mockito.ArgumentMatchers.eq(3L), org.mockito.ArgumentMatchers.any())).thenReturn(true);
+        when(ventaService.listarVentasPorUsuario(3L)).thenReturn(java.util.List.of(ventaConProductos()));
+        mockMvc.perform(get("/api/ventas/usuario/3").accept("application/hal+json"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$._embedded.ventas[0].id").value(10))
+                .andExpect(jsonPath("$._embedded.ventas[0]._links.ventas").doesNotExist())
+                .andExpect(jsonPath("$._embedded.ventas[0]._links.productos[0].href").value("http://localhost/api/productos/1"))
+                .andExpect(jsonPath("$._embedded.ventas[0]._links.productos[1].href").value("http://localhost/api/productos/2"));
+    }
+
+    @Test
+    @WithMockUser(authorities = "ADMIN")
+    void administradorRecibeEnlaceAlListadoGeneralEnVentaIndividual() throws Exception {
+        when(ventaService.obtenerVentaPorId(10L)).thenReturn(Optional.of(ventaConProductos()));
+        mockMvc.perform(get("/api/ventas/10").accept("application/hal+json"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$._links.ventas.href").value("http://localhost/api/ventas"))
+                .andExpect(jsonPath("$._links.ventas-usuario.href").value("http://localhost/api/ventas/usuario/3"));
+    }
+
+    @Test
+    @WithMockUser(authorities = "CLIENTE")
+    void clienteRegistraVentaYRecibeHalConDatosDelServicio() throws Exception {
+        when(propiedad.esUsuario(org.mockito.ArgumentMatchers.eq(3L), org.mockito.ArgumentMatchers.any())).thenReturn(true);
+        when(ventaService.realizarVenta(3L, java.util.List.of(1L, 2L))).thenReturn(ventaConProductos());
+        mockMvc.perform(post("/api/ventas").param("usuarioId", "3")
+                        .contentType("application/json").accept("application/hal+json").content("[1,2]"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(10))
+                .andExpect(jsonPath("$.total").value(3700.00))
+                .andExpect(jsonPath("$._links.self.href").value("http://localhost/api/ventas/10"))
+                .andExpect(jsonPath("$._links.ventas").doesNotExist());
+        verify(ventaService).realizarVenta(3L, java.util.List.of(1L, 2L));
+    }
+
+    private com.petsalud.backendpetsalud.entity.Venta ventaConProductos() {
+        var usuario = com.petsalud.backendpetsalud.entity.Usuario.builder().id(3L).build();
+        var primero = com.petsalud.backendpetsalud.entity.Producto.builder().id(1L).build();
+        var segundo = com.petsalud.backendpetsalud.entity.Producto.builder().id(2L).build();
+        return com.petsalud.backendpetsalud.entity.Venta.builder().id(10L).usuario(usuario)
+                .productos(java.util.List.of(primero, segundo)).total(new java.math.BigDecimal("3700.00")).build();
     }
 }

@@ -2,6 +2,7 @@ package com.petsalud.backendpetsalud.entity;
 
 
 import jakarta.persistence.*;
+import org.springframework.hateoas.server.core.Relation;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,6 +18,8 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+// Nombre estable de las ventas dentro de las colecciones HAL.
+@Relation(itemRelation = "venta", collectionRelation = "ventas")
 public class Venta {
 
     @Id

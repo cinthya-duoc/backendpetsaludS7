@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.hateoas.server.core.Relation;
 
 import java.time.LocalDateTime;
 
@@ -18,6 +19,8 @@ import com.petsalud.backendpetsalud.validation.Patrones;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+// Nombre utilizado para los registros dentro de _embedded.
+@Relation(itemRelation = "expediente", collectionRelation = "expedientes")
 public class ExpedienteMedico {
 
     @Id

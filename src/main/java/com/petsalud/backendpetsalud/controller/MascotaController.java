@@ -52,7 +52,8 @@ public class MascotaController {
     )
     @ApiResponses({
             @ApiResponse(
-                    responseCode = "200",
+                    responseCode = "201", headers = @io.swagger.v3.oas.annotations.headers.Header(
+                    name = "Location", description = "URL del recurso creado", schema = @Schema(type = "string", format = "uri")),
                     description = "Mascota registrada con enlaces de navegación",
                     useReturnTypeSchema = true,
                     content = @Content(
@@ -60,26 +61,26 @@ public class MascotaController {
                             examples = @ExampleObject(
                                     name = "Mascota registrada con HATEOAS",
                                     value = """
-                            {
-                              "id": 10,
-                              "nombre": "Luna",
-                              "especie": "Canino",
-                              "raza": "Mestizo",
-                              "fechaNacimiento": "2020-05-10",
-                              "sexo": "Hembra",
-                              "_links": {
-                                "self": {
-                                  "href": "http://localhost:8080/api/mascotas/10"
-                                },
-                                "citas": {
-                                  "href": "http://localhost:8080/api/citas/mascota/10"
-                                },
-                                "expedientes": {
-                                  "href": "http://localhost:8080/api/expedientes/mascota/10"
-                                }
-                              }
-                            }
-                            """
+{
+  "id": 10,
+  "nombre": "Luna",
+  "especie": "Canino",
+  "raza": "Mestizo",
+  "fechaNacimiento": "2020-05-10",
+  "sexo": "Hembra",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/mascotas/10"
+    },
+    "citas": {
+      "href": "http://localhost:8080/api/citas/mascota/10"
+    },
+    "expedientes": {
+      "href": "http://localhost:8080/api/expedientes/mascota/10"
+    }
+  }
+}
+"""
                             )
                     )
             ),
@@ -144,14 +145,14 @@ public class MascotaController {
                             examples = @ExampleObject(
                                     name = "Nueva mascota",
                                     value = """
-                                        {
-                                          "nombre": "Luna",
-                                          "especie": "Canino",
-                                          "raza": "Mestizo",
-                                          "fechaNacimiento": "2020-05-10",
-                                          "sexo": "Hembra"
-                                        }
-                                        """
+{
+  "nombre": "Luna",
+  "especie": "Canino",
+  "raza": "Mestizo",
+  "fechaNacimiento": "2020-05-10",
+  "sexo": "Hembra"
+}
+"""
                             )
                     )
             )
@@ -161,7 +162,10 @@ public class MascotaController {
         Mascota nuevaMascota =
                 mascotaService.registrarMascota(mascota, propietarioId);
         // La mascota creada incluye enlaces para consultarla y navegar a sus recursos.
-        return ResponseEntity.ok(mascotaModelAssembler.toModel(nuevaMascota));
+        // La creación informa el recurso nuevo mediante 201 y Location.
+        return ResponseEntity.created(org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo(
+                org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn(MascotaController.class)
+                        .obtenerMascotaPorId(nuevaMascota.getId())).toUri()).body(mascotaModelAssembler.toModel(nuevaMascota));
     }
 
     @Operation(
@@ -183,26 +187,26 @@ public class MascotaController {
                                     description = "El ID lo asigna el servidor. Los enlaces "
                                             + "se generan usando ese identificador.",
                                     value = """
-                            {
-                              "id": 10,
-                              "nombre": "Luna",
-                              "especie": "Canino",
-                              "raza": "Mestizo",
-                              "fechaNacimiento": "2020-05-10",
-                              "sexo": "Hembra",
-                              "_links": {
-                                "self": {
-                                  "href": "http://localhost:8080/api/mascotas/10"
-                                },
-                                "citas": {
-                                  "href": "http://localhost:8080/api/citas/mascota/10"
-                                },
-                                "expedientes": {
-                                  "href": "http://localhost:8080/api/expedientes/mascota/10"
-                                }
-                              }
-                            }
-                            """
+{
+  "id": 10,
+  "nombre": "Luna",
+  "especie": "Canino",
+  "raza": "Mestizo",
+  "fechaNacimiento": "2020-05-10",
+  "sexo": "Hembra",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/mascotas/10"
+    },
+    "citas": {
+      "href": "http://localhost:8080/api/citas/mascota/10"
+    },
+    "expedientes": {
+      "href": "http://localhost:8080/api/expedientes/mascota/10"
+    }
+  }
+}
+"""
                             )
                     )
             ),
@@ -287,26 +291,26 @@ public class MascotaController {
                             examples = @ExampleObject(
                                     name = "Mascota actualizada con HATEOAS",
                                     value = """
-                            {
-                              "id": 10,
-                              "nombre": "Lunita",
-                              "especie": "Canino",
-                              "raza": "Mestizo",
-                              "fechaNacimiento": "2020-05-10",
-                              "sexo": "Hembra",
-                              "_links": {
-                                "self": {
-                                  "href": "http://localhost:8080/api/mascotas/10"
-                                },
-                                "citas": {
-                                  "href": "http://localhost:8080/api/citas/mascota/10"
-                                },
-                                "expedientes": {
-                                  "href": "http://localhost:8080/api/expedientes/mascota/10"
-                                }
-                              }
-                            }
-                            """
+{
+  "id": 10,
+  "nombre": "Lunita",
+  "especie": "Canino",
+  "raza": "Mestizo",
+  "fechaNacimiento": "2020-05-10",
+  "sexo": "Hembra",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/mascotas/10"
+    },
+    "citas": {
+      "href": "http://localhost:8080/api/citas/mascota/10"
+    },
+    "expedientes": {
+      "href": "http://localhost:8080/api/expedientes/mascota/10"
+    }
+  }
+}
+"""
                             )
                     )
             ),
@@ -371,14 +375,14 @@ public class MascotaController {
                             examples = @ExampleObject(
                                     name = "Datos actualizados",
                                     value = """
-                                        {
-                                          "nombre": "Lunita",
-                                          "especie": "Canino",
-                                          "raza": "Mestizo",
-                                          "fechaNacimiento": "2020-05-10",
-                                          "sexo": "Hembra"
-                                        }
-                                        """
+{
+  "nombre": "Lunita",
+  "especie": "Canino",
+  "raza": "Mestizo",
+  "fechaNacimiento": "2020-05-10",
+  "sexo": "Hembra"
+}
+"""
                             )
                     )
             )
@@ -400,6 +404,8 @@ public class MascotaController {
                     + "No es una desactivación ni conserva esos registros."
     )
     @ApiResponses({
+        @ApiResponse(responseCode = "404", description = "El recurso que se intenta eliminar no existe",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "204",
                     description = "Eliminación procesada, sin contenido de respuesta",
@@ -475,50 +481,50 @@ public class MascotaController {
                                     @ExampleObject(
                                             name = "Con mascotas",
                                             value = """
-                                    {
-                                      "_embedded": {
-                                        "mascotas": [
-                                          {
-                                            "id": 2,
-                                            "nombre": "Luna",
-                                            "especie": "Canino",
-                                            "raza": "Mestizo",
-                                            "fechaNacimiento": "2020-05-10",
-                                            "sexo": "Hembra",
-                                            "_links": {
-                                              "self": {
-                                                "href": "http://localhost:8080/api/mascotas/2"
-                                              },
-                                              "citas": {
-                                                "href": "http://localhost:8080/api/citas/mascota/2"
-                                              },
-                                              "expedientes": {
-                                                "href": "http://localhost:8080/api/expedientes/mascota/2"
-                                              }
-                                            }
-                                          }
-                                        ]
-                                      },
-                                      "_links": {
-                                        "self": {
-                                          "href": "http://localhost:8080/api/mascotas/propietario/3"
-                                        }
-                                      }
-                                    }
-                                    """
+{
+  "_embedded": {
+    "mascotas": [
+      {
+        "id": 2,
+        "nombre": "Luna",
+        "especie": "Canino",
+        "raza": "Mestizo",
+        "fechaNacimiento": "2020-05-10",
+        "sexo": "Hembra",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/mascotas/2"
+          },
+          "citas": {
+            "href": "http://localhost:8080/api/citas/mascota/2"
+          },
+          "expedientes": {
+            "href": "http://localhost:8080/api/expedientes/mascota/2"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/mascotas/propietario/3"
+    }
+  }
+}
+"""
                                     ),
                                     @ExampleObject(
                                             name = "Sin mascotas",
                                             description = "Conserva el enlace de la colección.",
                                             value = """
-                                    {
-                                      "_links": {
-                                        "self": {
-                                          "href": "http://localhost:8080/api/mascotas/propietario/3"
-                                        }
-                                      }
-                                    }
-                                    """
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/mascotas/propietario/3"
+    }
+  }
+}
+"""
                                     )
                             }
                     )

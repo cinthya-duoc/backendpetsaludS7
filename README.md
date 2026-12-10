@@ -1,26 +1,25 @@
-# Backend Clínica PetSalud – Semana 7 (Documentación OpenAPI)
+# Backend Clínica PetSalud – Semana 8 (OpenAPI y HATEOAS)
 
-Backend de la Clínica Veterinaria **PetSalud** desarrollado para la asignatura **Desarrollo Backend II (PBY2202)** de Duoc UC Online.
+Backend de la Clínica Veterinaria **PetSalud**, desarrollado para **Desarrollo Backend II (PBY2202)** de Duoc UC Online.
 
-La entrega actual corresponde a **Semana 7: documentación y validación de la API con OpenAPI, Swagger UI y Postman**. Documenta las siete operaciones de Citas y las cinco de Mascotas. Conserva la seguridad y las pruebas de las semanas anteriores e incorpora la mejora del feedback de Semana 6: reversión del inventario cuando falla el guardado de una venta en MySQL.
+La entrega de Semana 8 amplía la documentación OpenAPI e incorpora navegación HATEOAS en **Mascotas, Citas, Expedientes médicos, Productos, Ventas y Recompensas**. Conserva JWT, permisos por rol y propiedad, validaciones y pruebas de las semanas anteriores.
 
-El repositorio en GitHub y la carpeta local se llaman `backendpetsaludS7`. La rama de Semana 7 es `documentacion-semana7`; conserva las pruebas de las semanas anteriores.
+El repositorio y la carpeta local mantienen el nombre `backendpetsaludS7`. El desarrollo actual está en [`documentacion-semana8`](https://github.com/cinthya-duoc/backendpetsaludS7/tree/documentacion-semana8); no se presenta como integrado a `main`. El aporte de Productos del equipo se integró desde `feature/s8` y se complementó con enlaces HAL y pruebas.
 
 ### Entrega actual y resultados
 
-La entrega de Semana 7 se integra en [`main`](https://github.com/cinthya-duoc/backendpetsaludS7/tree/main). La rama [`documentacion-semana7`](https://github.com/cinthya-duoc/backendpetsaludS7/tree/documentacion-semana7) conserva el desarrollo y las verificaciones de esta actividad.
-
-| Verificación | Resultado registrado el 5 de diciembre de 2026 |
+| Verificación | Resultado registrado el 10 de diciembre de 2026 |
 |---|---|
-| Swagger UI | Doce operaciones de Citas y Mascotas documentadas y ejecutadas |
-| Postman Runner | 26 solicitudes y 46 aserciones aprobadas; 0 fallos y 0 errores |
-| Suite habitual | 189 pruebas aprobadas; contexto con H2 |
-| Integración adicional con MySQL | 2 pruebas aprobadas: venta válida y rollback ante fallo de escritura |
-| JaCoCo en ocho componentes seleccionados | 100 % de líneas (162/162) y ramas (46/46); mínimo exigido de líneas: 80 % |
+| OpenAPI | 33 operaciones documentadas en las seis áreas requeridas |
+| HATEOAS | `EntityModel` y `CollectionModel`, con respuestas `application/hal+json` y enlaces dinámicos |
+| Swagger y Postman | Comprobaciones manuales de navegación, permisos, validación, creación, actualización y eliminación; colección importada desde la especificación final |
+| Suite automatizada | 265 pruebas aprobadas, sin fallos, errores ni omitidas; contexto Spring con H2 |
+| JaCoCo en ocho clases seleccionadas | 99,19 % de líneas (245/247) y 100 % de ramas (46/46); umbral de líneas del 80 % cumplido |
+| Especificación entregable | [`openapi.json`](openapi.json), en la raíz del proyecto para facilitar la revisión docente |
 
-Los resultados corresponden a verificaciones diferentes: las dos pruebas con MySQL se ejecutan explícitamente y no se suman como pruebas unitarias a la suite habitual. La cobertura indicada no representa todo el backend.
+Las comprobaciones manuales de Semana 8 no equivalen a una ejecución automática de Postman Runner. Las dos pruebas históricas de integración MySQL se ejecutan por separado y no se suman a las 265 pruebas de la suite habitual. El porcentaje de cobertura corresponde únicamente a las ocho clases indicadas más adelante.
 
-Archivos de la entrega en [`docs/semana7`](docs/semana7): especificación OpenAPI, colección de Postman sin tokens, matriz de escenarios y resúmenes de resultados. El informe Word se entrega por separado en el aula virtual, con las capturas insertadas.
+El informe se entrega por separado en AVA, con las evidencias insertadas. Los archivos de [`docs/semana7`](docs/semana7) se conservan como antecedentes; para Semana 8 se utiliza `openapi.json` de la raíz.
 
 Controles de seguridad implementados:
 
@@ -50,6 +49,7 @@ Controles de seguridad implementados:
 | Spring Security Test | Alcance `test` |
 | JaCoCo | 0.8.13 |
 | springdoc OpenAPI WebMVC UI | 2.6.0 |
+| Spring HATEOAS (`spring-boot-starter-hateoas`) | Gestionada por Spring Boot 3.3.6 |
 | Lombok | — |
 | Maven (wrapper incluido) | — |
 
@@ -67,16 +67,16 @@ Controles de seguridad implementados:
 
 ### 1. Ubicarse en el proyecto
 
-Si ya tienes el proyecto en este equipo, abre una terminal y ejecuta:
+Si ya tienes el proyecto, abre una terminal en su carpeta contenedora y entra en él (ajusta únicamente el nombre si tu carpeta es distinta):
 
 ```bash
-cd /Users/lil/Instituto/backendpetsaludS7
+cd backendpetsaludS7
 ```
 
 Para una instalación nueva desde GitHub:
 
 ```bash
-git clone --branch documentacion-semana7 https://github.com/cinthya-duoc/backendpetsaludS7.git backendpetsaludS7
+git clone --branch documentacion-semana8 https://github.com/cinthya-duoc/backendpetsaludS7.git backendpetsaludS7
 cd backendpetsaludS7
 ```
 
@@ -115,20 +115,20 @@ Copia el resultado en `JWT_SECRET`. Spring importa el archivo mediante `spring.c
 
 ### 4. Preparar las tablas e iniciar la aplicación
 
-Para una instalación nueva, selecciona la base y ejecuta los scripts de seguridad **en la consola MySQL**, antes de iniciar la API:
+Para una instalación nueva, abre la consola MySQL desde la raíz del proyecto, selecciona la base y ejecuta los scripts de seguridad antes de iniciar la API. Las rutas siguientes son relativas a esa raíz:
 
 ```sql
 USE letrasypapeles_db;
-SOURCE /Users/lil/Instituto/backendpetsaludS7/src/main/resources/db/jwt-revocations.sql;
-SOURCE /Users/lil/Instituto/backendpetsaludS7/src/main/resources/db/login-attempts.sql;
+SOURCE src/main/resources/db/jwt-revocations.sql;
+SOURCE src/main/resources/db/login-attempts.sql;
 ```
 
-Ajusta las rutas si clonaste el proyecto en otro lugar. Los scripts usan `CREATE TABLE IF NOT EXISTS`. La cuenta de la API necesita leer, insertar, actualizar y borrar en `jwt_revocations` y `auth_login_attempts`. Todas las instancias deben usar la misma base para compartir revocaciones y bloqueos.
+Si abriste MySQL desde otra carpeta, sal y vuelve a abrirlo desde la raíz del proyecto para resolver estas rutas relativas. Los scripts usan `CREATE TABLE IF NOT EXISTS`. La cuenta de la API necesita leer, insertar, actualizar y borrar en `jwt_revocations` y `auth_login_attempts`. Todas las instancias deben usar la misma base para compartir revocaciones y bloqueos.
 
 En la **terminal de macOS**, desde la raíz del proyecto, inicia la aplicación así:
 
 ```bash
-cd /Users/lil/Instituto/backendpetsaludS7
+# Desde la raíz del proyecto
 export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
 export SPRING_DATASOURCE_URL='jdbc:mysql://localhost:3306/letrasypapeles_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC'
 mvn spring-boot:run
@@ -164,39 +164,94 @@ UPDATE letrasypapeles_db.usuarios SET rol = 'VETERINARIO' WHERE email = 'emplead
 
 ---
 
-## Documentación OpenAPI de Semana 7
+## Documentación OpenAPI y HATEOAS de Semana 8
 
-Con la API iniciada, abre:
+Con la API iniciada:
 
 - Swagger UI: <http://localhost:8080/swagger-ui/index.html> (también `/swagger-ui.html`).
-- Especificación JSON: <http://localhost:8080/v3/api-docs>.
+- Especificación generada: <http://localhost:8080/v3/api-docs>.
+- Copia exportada para la entrega: [`openapi.json`](openapi.json), en la raíz.
 
-`OpenApiConfig` declara título, versión y autenticación HTTP Bearer JWT. `CitaController` documenta sus siete operaciones y `MascotaController` sus cinco operaciones con `@Tag`, `@Operation`, `@Parameter`, `@ApiResponses`, ejemplos y esquemas reutilizables. Las entidades y `ErrorResponse` añaden descripciones con `@Schema`. El personal usa los roles `VETERINARIO` y `ADMIN`.
+`OpenApiConfig` declara la información general y el esquema HTTP Bearer JWT. Los seis controladores usan anotaciones `@Operation` y `@ApiResponses`, con parámetros, ejemplos, respuestas de error y formatos acordes con la implementación.
 
-Las rutas reales son plurales y la actualización usa **PUT**. Agendar citas y cambiar su estado usan parámetros de consulta, **sin body**. Registrar y actualizar mascotas reciben JSON. Los clientes actúan sobre sus recursos; el veterinario gestiona citas y solo ADMIN elimina. La eliminación física es distinta del estado `Cancelada`.
+| Área | Operaciones documentadas | Navegación principal |
+|---|---:|---|
+| Mascotas | 5 | Recurso individual, citas e historial médico |
+| Citas | 8 | Recurso individual, mascota, citas e historial de la mascota |
+| Expedientes médicos | 5 | Mascota, historial y citas; enlace individual solo para personal autorizado |
+| Productos | 7 | Recurso individual, catálogo y filtro por categoría |
+| Ventas | 4 | Recurso individual, compras del titular y productos asociados; listado general solo para ADMIN |
+| Recompensas | 4 | Recurso individual, recompensas del titular y usuario |
 
-En Swagger pulsa **Authorize** e introduce solo el JWT vigente, sin `Bearer` ni comillas. Cambia de token al probar otro rol. Las rutas de documentación son públicas; la política CSP permite sus recursos únicamente en Swagger y mantiene las restricciones de la API.
+### Formato y decisiones de navegación
 
-### Exportar e importar
+Los ensambladores en `hateoas/` construyen enlaces con `linkTo(methodOn(...))` a partir de las rutas existentes, la petición y los identificadores reales. No concatenan una dirección fija de servidor. `EntityModel` representa un recurso y `CollectionModel` representa los listados; `@Relation` define nombres como `_embedded.productos`.
 
-Desde la raíz del proyecto, con la API activa:
+Envía `Accept: application/hal+json` para las respuestas HAL. Los cuerpos de entrada siguen siendo JSON convencional (`Content-Type: application/json`). Un ejemplo abreviado de producto es:
 
-```bash
-curl --fail --silent --show-error http://localhost:8080/v3/api-docs \
-  -o docs/semana7/petsalud-openapi-semana7.json
+```json
+{
+  "id": 1,
+  "nombre": "Producto de prueba",
+  "precio": 1000.00,
+  "stock": 3,
+  "categoria": "Prueba",
+  "_links": {
+    "self": {"href": "http://localhost:8080/api/productos/1"},
+    "productos": {"href": "http://localhost:8080/api/productos"},
+    "categoria": {"href": "http://localhost:8080/api/productos/categoria?categoria=Prueba"}
+  }
+}
 ```
 
-En Postman usa **Import → Files**, selecciona el JSON y elige **Postman Collection**. La colección importada conserva las rutas y ejemplos; verifica que `baseUrl` sea `http://localhost:8080`. Los ejemplos de errores son ilustrativos: el código y la ruta corresponden a cada operación y el mensaje real depende de la causa. Un `200` con `[]` es válido para listados sin coincidencias. No añadas un body a los `404` documentados sin contenido.
+La dirección del ejemplo es ilustrativa. Una colección con resultados incluye `_embedded` y `_links.self`. Cuando está vacía responde **200** y conserva `self`, sin `_embedded`; no debe confundirse con un recurso individual inexistente. Las creaciones responden **201 Created** con `Location` apuntando al recurso creado. DELETE responde **204 sin cuerpo** cuando el recurso existe y **404 con ErrorResponse** si el ID está ausente. Los GET individuales que responden **404 sin cuerpo** mantienen ese contrato.
 
-### Verificación reproducible
+Los enlaces no sustituyen la autorización: cada destino comprueba nuevamente el token y los permisos. El historial médico del CLIENTE omite el enlace individual del expediente, ya que esa ruta está reservada a VETERINARIO y ADMIN. El listado general de ventas se enlaza solo para ADMIN. La ausencia de un enlace no constituye por sí sola una medida de seguridad.
 
-Importa también `docs/semana7/petsalud-semana7.postman_collection.json`. Sus 26 escenarios ejercitan las 12 operaciones asignadas y contienen 46 aserciones. Configura en Postman los valores locales `clienteToken`, `veterinarioToken` y `adminToken` con JWT nuevos de las cuentas de prueba correspondientes. La cuenta CLIENTE del entorno tiene ID 3 y posee la mascota 2; la cuenta VETERINARIO tiene ID 4. Para otra base, adapta los identificadores de los escenarios.
+El enlace `usuario` de una recompensa lleva a un endpoint que devuelve JSON convencional: usa `Accept: application/json` al seguirlo. Usuarios y Notificaciones quedan fuera de las seis áreas adaptadas a HAL. Recompensas permite asignar puntos y consultarlos; no incorpora una operación de canje ni acumulación automática por venta.
 
-La colección crea una mascota temporal y una cita, conserva los IDs en `mascotaId` y `citaId`, verifica casos válidos e inválidos y elimina únicamente esos dos registros al final con ADMIN. Ejecuta una sola iteración y en el orden incluido. El horario de ejemplo es futuro y debe estar disponible; actualízalo si vuelves a ejecutar en otro momento. Si la ejecución se interrumpe, revisa los IDs temporales antes de repetir. No uses la colección en producción.
+### Autenticación y uso de Swagger
 
-El 5 de diciembre de 2026 Postman Runner registró **46 aserciones aprobadas, 0 fallidas y 0 errores**, en 26 solicitudes. El resumen y la matriz están en `docs/semana7`. No se incluyen contraseñas ni tokens en el repositorio. La evidencia global es una captura del Runner; la cuenta de Postman requiere un plan de pago para exportar el detalle de la ejecución.
+En Swagger pulsa **Authorize** y pega únicamente el JWT vigente, sin `Bearer` ni comillas. En Postman selecciona **Authorization → Bearer Token**. Los tokens duran 15 minutos: inicia sesión nuevamente si vencen y cambia el token cuando pruebes otro rol.
 
-La aplicación actual es un único backend Spring Boot organizado en controladores, servicios y repositorios sobre MySQL; OpenAPI describe la API HTTP y no implica que sus módulos estén desplegados como microservicios independientes. Las demás áreas aparecen por generación automática, pero el alcance de anotaciones y validación de esta entrega es Citas y Mascotas.
+Las rutas son plurales y las actualizaciones usan **PUT**. Agendar citas y cambiar su estado usan parámetros de consulta sin body. Registrar y actualizar mascotas o productos reciben JSON. Registrar una venta recibe una lista de IDs de productos y `usuarioId` por query. Crear un expediente recibe `mascotaId`, `veterinarioId` y un body JSON. Asignar una recompensa recibe el titular en la ruta y los puntos en el body.
+
+### Exportar la especificación a la raíz
+
+Desde la raíz del proyecto y con la API activa:
+
+```bash
+curl --fail --silent --show-error http://localhost:8080/v3/api-docs -o openapi.json
+```
+
+Regenera el archivo después de modificar las anotaciones o los contratos, revisa sus cambios y guárdalo junto con el código. El archivo exportado no es la fuente de configuración del servidor: se genera a partir de la aplicación. No incluyas tokens ni credenciales en los ejemplos.
+
+### Exportar con validación del contrato
+
+Para comprobar OAS 3.0, las referencias locales, la exclusión entre `example` y `examples` y los códigos de creación antes de sobrescribir el archivo:
+
+```bash
+python3 -m venv /tmp/petsalud-openapi-validator
+/tmp/petsalud-openapi-validator/bin/python -m pip install -r scripts/requirements-openapi.txt
+/tmp/petsalud-openapi-validator/bin/python scripts/exportar_openapi.py
+```
+
+Estos comandos son para macOS/Linux, desde la raíz del proyecto, con la API iniciada. El validador es una herramienta de desarrollo; no es una dependencia del servidor. El comando Maven habitual también ejecuta `OpenApiContractTest` sobre la especificación generada, con H2, para comprobar esquemas HAL, obligatoriedad de Cita y respuestas 201 con Location.
+
+El patrón Java de letras Unicode continúa validándose en el servidor. Como no es portable al dialecto de expresiones de OAS 3.0, la especificación explica esa regla en la descripción y conserva sus límites de longitud, sin publicar ese patrón incompatible.
+
+### Importar y comprobar en Postman
+
+1. En **Import**, selecciona `openapi.json`. Si la interfaz solo ofrece un cuadro de texto, pega el contenido completo del archivo; una ruta local escrita como texto no importa el archivo.
+2. Elige la creación de una colección cuando Postman ofrezca esa opción.
+3. Configura `baseUrl` como `http://localhost:8080` si las solicitudes usan `{{baseUrl}}`.
+4. Usa un JWT vigente del rol necesario y `Accept: application/hal+json` en las rutas HAL.
+5. Ejecuta GET `/api/productos` desde la colección importada. Copia el enlace `self` de uno de sus elementos y solicita esa URL con el mismo token.
+6. Comprueba estado, contenido y enlaces; verifica también los rechazos 401/403 y las entradas inválidas 400 según la operación. Los ejemplos de Swagger describen el contrato y no son ejecuciones reales.
+
+La verificación final importó la especificación y obtuvo **200** tanto para el catálogo como para el producto enlazado. Las evidencias manuales se conservan en el material del informe, sin JWT visibles.
+
+La aplicación es un único backend Spring Boot organizado en capas. OpenAPI y HATEOAS documentan y conectan sus recursos HTTP; no implican que los módulos estén desplegados como microservicios independientes.
 
 ## Cómo funciona la seguridad
 
@@ -209,7 +264,7 @@ La aplicación actual es un único backend Spring Boot organizado en controlador
 ```java
 @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN') or @propiedad.esDuenoDeMascota(#id, authentication)")
 @GetMapping("/{id}")
-public ResponseEntity<Mascota> obtenerMascotaPorId(@PathVariable Long id) { ... }
+public ResponseEntity<EntityModel<Mascota>> obtenerMascotaPorId(@PathVariable Long id) { ... }
 ```
 
 ### Respuestas de error
@@ -231,12 +286,14 @@ Los errores manejados por la API usan el siguiente formato JSON; algunos GET res
 | `400 Bad Request` | Datos inválidos (falla una validación), JSON mal formado o parámetro faltante |
 | `401 Unauthorized` | Sin token, token alterado o vencido, o email/contraseña incorrectos en el login |
 | `403 Forbidden` | El rol no tiene permiso o el recurso pertenece a otra persona |
-| `404 Not Found` | El recurso no existe (solo se informa al personal) |
+| `404 Not Found` | Recurso inexistente en una consulta autorizada o en una eliminación ADMIN; las consultas sujetas a propiedad pueden responder 403 |
+| `405 Method Not Allowed` | Método HTTP no disponible para esa ruta |
+| `406 Not Acceptable` | El encabezado Accept no admite el formato de respuesta |
 | `409 Conflict` | El email ya está registrado |
 | `429 Too Many Requests` | Login bloqueado por 15 minutos tras 5 intentos fallidos |
 | `500 Internal Server Error` | Error inesperado (mensaje genérico; el detalle queda solo en el log) |
 
-> Si un **cliente** pide un recurso que no existe, recibe `403` (igual que si fuera de otra persona). Así no puede descubrir qué ids existen probando números.
+> En las operaciones protegidas por propiedad, un cliente que pide un recurso ajeno o inexistente recibe `403`. Esto no aplica al catálogo de productos, cuyo GET individual puede responder `404` a cualquier usuario autenticado.
 
 ---
 
@@ -287,6 +344,7 @@ Los errores manejados por la API usan el siguiente formato JSON; algunos GET res
 
 | Método | Ruta | CLIENTE | VETERINARIO | ADMIN |
 |---|---|---|---|---|
+| GET | `/api/citas` | — | ✅ | ✅ |
 | POST | `/api/citas?mascotaId=&veterinarioId=&fechaHora=&motivo=` | Propio | ✅ | ✅ |
 | GET | `/api/citas/{id}` | Propio | ✅ | ✅ |
 | GET | `/api/citas/mascota/{mascotaId}` | Propio | ✅ | ✅ |
@@ -295,6 +353,7 @@ Los errores manejados por la API usan el siguiente formato JSON; algunos GET res
 | GET | `/api/citas/entre-fechas?inicio=&fin=` | — | ✅ | ✅ |
 | DELETE | `/api/citas/{id}` | — | — | ✅ |
 | GET | `/api/expedientes/mascota/{mascotaId}` | Propio | ✅ | ✅ |
+| GET | `/api/expedientes` | — | ✅ | ✅ |
 | POST | `/api/expedientes?mascotaId=&veterinarioId=` | — | ✅ | ✅ |
 | GET | `/api/expedientes/{id}` | — | ✅ | ✅ |
 | DELETE | `/api/expedientes/{id}` | — | — | ✅ |
@@ -321,8 +380,8 @@ Los errores manejados por la API usan el siguiente formato JSON; algunos GET res
 | GET | `/api/notificaciones/usuario/{usuarioId}` y `/no-leidas` | Propio | — | ✅ |
 | PUT | `/api/notificaciones/{id}/leida` | Propio | — | ✅ |
 | POST | `/api/recompensas/usuario/{usuarioId}` | — | — | ✅ |
-| GET | `/api/recompensas/{id}` | Propio | — | ✅ |
-| GET | `/api/recompensas/usuario/{usuarioId}` | Propio | — | ✅ |
+| GET | `/api/recompensas/{id}` | Propio | Propio | ✅ |
+| GET | `/api/recompensas/usuario/{usuarioId}` | Propio | Propio | ✅ |
 | DELETE | `/api/notificaciones/{id}`, `/api/recompensas/{id}` | — | — | ✅ |
 
 ---
@@ -377,7 +436,7 @@ Cuidados del registro:
 
 ---
 
-## Pruebas automatizadas y cobertura conservadas en Semana 7
+## Pruebas automatizadas y cobertura de Semana 8
 
 Las clases están en `src/test/java/com/petsalud/backendpetsalud/`, organizadas por capa. `spring-boot-starter-test` incorpora JUnit Jupiter y Mockito con alcance `test`; `spring-security-test` aporta identidades de prueba y soporte de seguridad. No es necesario declarar versiones independientes de JUnit y Mockito.
 
@@ -390,6 +449,7 @@ Las clases están en `src/test/java/com/petsalud/backendpetsalud/`, organizadas 
 | Mascotas | Registro con propietario existente, actualización conservando propietario, citas y expedientes, consultas y eliminación |
 | Ventas | Total con `BigDecimal`, distintas escalas, productos y usuario asociados, ficha completa, listas nulas o vacías, stock agotado y validación de todo el stock antes de descontar |
 | Autorización | Accesos propios y ajenos, permisos de `CLIENTE`, `VETERINARIO` y `ADMIN`, restricciones de creación, consulta y eliminación |
+| HAL y contrato OpenAPI | Enlaces dinámicos, listados vacíos, 201 con Location, esquemas de respuesta, campos obligatorios y referencias válidas |
 | Seguridad HTTP | Respuestas `401`, `403`, `400` y `200`; filtro JWT, token revocado, identidad del veterinario y listado general de ventas reservado a ADMIN |
 | JWT real | Firma correcta e incorrecta, expiración, emisor, audiencia y cambio de credenciales, usando claves exclusivas de prueba |
 
@@ -428,26 +488,40 @@ H2 se utiliza únicamente en pruebas. La API normal sigue utilizando MySQL y `le
 
 ### Resultados verificados
 
-La suite de Semana 6 registró **189 pruebas, 0 fallos, 0 errores y 0 omitidas** el 28 de noviembre de 2026. La regresión de Semana 7 volvió a aprobar las 189 pruebas el **5 de diciembre de 2026**. Los casos parametrizados cuentan como ejecuciones independientes. Incluye las pruebas conservadas de las semanas anteriores y las incorporaciones de Semana 6.
+La ejecución final de Semana 8 registró **265 pruebas, 0 fallos, 0 errores y 0 omitidas** el 10 de diciembre de 2026. Incluye los casos anteriores y las pruebas nuevas de ensambladores, respuestas HAL, colecciones vacías, negociación de formato y permisos. Los casos parametrizados cuentan como ejecuciones independientes.
 
 | Clase | Ejecuciones |
 |---|---:|
 | `BackendpetsaludApplicationTests` | 1 |
+| `OpenApiContractTest` | 1 |
 | `CitaControllerTest` | 8 |
-| `CitaPermisosTest` | 3 |
-| `ExpedienteMedicoHttpTest` | 11 |
+| `CitaListadoGeneralTest` | 3 |
+| `CitaPermisosTest` | 5 |
+| `ExpedienteListadoGeneralTest` | 3 |
+| `ExpedienteMedicoHttpTest` | 17 |
 | `ExpedienteMedicoPermisosTest` | 13 |
+| `MascotaNegociacionFormatoTest` | 2 |
 | `MascotaPermisosTest` | 11 |
+| `MetodoHttpNoPermitidoTest` | 1 |
+| `ProductoHttpTest` | 10 |
+| `RecompensaHttpTest` | 14 |
 | `UsuarioControllerTest` | 3 |
 | `UsuarioRegistroTest` | 4 |
-| `VentaPermisosTest` | 9 |
+| `VentaPermisosTest` | 12 |
 | `ExpedienteMedicoValidacionTest` | 19 |
 | `UsuarioMascotaTest` | 9 |
 | `UsuarioValidacionTest` | 10 |
+| `CitaModelAssemblerTest` | 3 |
+| `ExpedienteMedicoModelAssemblerTest` | 6 |
+| `MascotaModelAssemblerTest` | 2 |
+| `ProductoModelAssemblerTest` | 2 |
+| `RecompensaModelAssemblerTest` | 3 |
+| `VentaModelAssemblerTest` | 5 |
 | `JwtUtilTest` | 6 |
 | `PropiedadMascotaTest` | 5 |
 | `PropiedadTest` | 3 |
 | `CitaServiceImplTest` | 23 |
+| `EliminacionRecursoTest` | 10 |
 | `ExpedienteMedicoServiceImplTest` | 11 |
 | `MascotaServiceImplTest` | 9 |
 | `UsuarioServiceImplTest` | 8 |
@@ -470,14 +544,14 @@ open target/site/jacoco-semana6/index.html
 | Semana 5, citas y usuarios | `target/site/jacoco-citas-usuarios/index.html` |
 | Semana 4, usuarios y ventas | `target/site/jacoco-usuarios-ventas/index.html` |
 
-El resultado histórico de Semana 6 fue **100 % de líneas (158/158) y ramas (46/46)**. La regresión de Semana 7 registró **162/162 líneas y 46/46 ramas**, también al 100 %, sobre el código actualizado. Se conserva el nombre `jacoco-semana6` para el reporte porque define el mismo alcance de ocho componentes, no la semana actual del proyecto. El alcance comprende exactamente:
+El resultado actual de Semana 8 es **245/247 líneas (99,19 %) y 46/46 ramas (100 %)**. Como antecedentes, el resultado histórico de Semana 6 fue **100 % de líneas (158/158) y ramas (46/46)**. La regresión de Semana 7 registró **162/162 líneas y 46/46 ramas**, también al 100 %, sobre el código actualizado. Se conserva el nombre `jacoco-semana6` para el reporte porque define el mismo alcance de ocho componentes, no la semana actual del proyecto. El alcance comprende exactamente:
 
 - `CitaController` y `CitaServiceImpl`.
 - `ExpedienteMedicoController` y `ExpedienteMedicoServiceImpl`.
 - `MascotaController` y `MascotaServiceImpl`.
 - `VentaController` y `VentaServiceImpl`.
 
-**No es el 100 % de todo el backend.** JWT, propiedad, entidades y configuración de seguridad tienen pruebas, pero no forman parte del porcentaje de este reporte. Las columnas de instrucciones, ramas y líneas representan métricas diferentes. La ejecución `verificar-cobertura-semana6` de JaCoCo exige en `verify` una proporción de líneas cubiertas mínima de `0.80`, mediante `check`. La regla `BUNDLE` evalúa el conjunto de estas ocho clases, no cada clase individual. Si la cobertura conjunta baja del 80 %, `mvn verify` falla. `mvn test` no ejecuta esta comprobación.
+**Este porcentaje no representa todo el backend.** Los nuevos controladores de Productos y Recompensas y los seis ensambladores tienen pruebas, pero no están incluidos en este reporte de ocho clases. JWT, propiedad, entidades y configuración de seguridad tienen pruebas, pero no forman parte del porcentaje de este reporte. Las columnas de instrucciones, ramas y líneas representan métricas diferentes. La ejecución `verificar-cobertura-semana6` de JaCoCo exige en `verify` una proporción de líneas cubiertas mínima de `0.80`, mediante `check`. La regla `BUNDLE` evalúa el conjunto de estas ocho clases, no cada clase individual. Si la cobertura conjunta baja del 80 %, `mvn verify` falla. `mvn test` no ejecuta esta comprobación.
 
 Como antecedente, la entrega de Semana 5 registró 82 pruebas y 83,2 % de líneas en su propio alcance de cuatro clases de citas y usuarios. No debe compararse directamente con el porcentaje de Semana 6, que selecciona otras ocho clases. Los reportes anteriores se regeneran con el código actual y pueden diferir de sus resultados históricos.
 
@@ -509,7 +583,7 @@ Las evidencias finales posteriores al feedback son `S6_54_feedback_suite_complet
 
 ## Colección histórica de Postman de Semana 3
 
-Para la actividad actual utiliza la colección y los resultados de la sección **Documentación OpenAPI de Semana 7**. La colección que sigue se conserva como antecedente y corresponde a la etapa de Semana 3. Después del cambio de roles, revisa sus datos y aserciones para usar `VETERINARIO` y `ADMIN`, y vuelve a ejecutarla antes de afirmar un resultado actual. Los nombres de variables como `emailGerente` y `emailEmpleado` son identificadores históricos de la colección.
+Para la actividad actual importa `openapi.json` de la raíz y sigue la sección **Documentación OpenAPI y HATEOAS de Semana 8**. La colección que sigue se conserva como antecedente y corresponde a la etapa de Semana 3. Después del cambio de roles, revisa sus datos y aserciones para usar `VETERINARIO` y `ADMIN`, y vuelve a ejecutarla antes de afirmar un resultado actual. Los nombres de variables como `emailGerente` y `emailEmpleado` son identificadores históricos de la colección.
 
 La colección `postman/PetSalud_S3_Pruebas_Propiedad.postman_collection.json` tiene 41 peticiones ordenadas en 6 carpetas:
 
@@ -539,6 +613,7 @@ src/main/java/com/petsalud/backendpetsalud/
 ├── config/              # Configuración de OpenAPI y ejemplos de errores
 ├── controller/          # Endpoints REST con @PreAuthorize y @Valid (incluye AuthController)
 ├── dto/                 # LoginRequest, AuthResponse, ActualizarUsuarioRequest, ErrorResponse
+├── hateoas/             # Seis ensambladores de enlaces EntityModel/CollectionModel
 ├── entity/              # Entidades JPA con validaciones y enum Rol
 ├── exception/           # GlobalExceptionHandler, EmailDuplicadoException, CuentaBloqueadaException
 ├── jwt/                 # JwtUtil (crear/validar tokens) y JwtAuthFilter
@@ -550,10 +625,12 @@ src/main/java/com/petsalud/backendpetsalud/
 src/test/java/com/petsalud/backendpetsalud/
 ├── controller/          # Respuestas, permisos y pruebas HTTP de seguridad
 ├── entity/              # Validaciones de usuarios, mascotas y expedientes
+├── hateoas/             # Enlaces dinámicos y asociaciones opcionales
 ├── jwt/                 # Firma, claims y credenciales con JwtUtil real
 ├── security/            # Comportamiento real de Propiedad con repositorios simulados
 └── service/             # Reglas de citas, expedientes, mascotas, usuarios y ventas
-docs/semana7/            # OpenAPI, colección actual, escenarios y resúmenes de resultados
+openapi.json             # Especificación final de Semana 8, exportada desde /v3/api-docs
+docs/semana7/            # Antecedentes: OpenAPI, colección y resultados de Semana 7
 postman/                 # Colección histórica de seguridad de Semana 3
 .env.example             # Plantilla de variables secretas (el .env real no se sube)
 ```
@@ -619,7 +696,7 @@ En la verificación local, dos instancias conectadas al mismo MySQL rechazaron c
 
 `VentaServiceImpl.realizarVenta` usa `@Transactional`: el descuento de inventario y el registro de la venta se confirman juntos. Una excepción de ejecución revierte la operación completa.
 
-`VentaMysqlIT` es una prueba de integración adicional, separada de las 189 pruebas habituales. Requiere MySQL real y una base **exclusiva y desechable** llamada `petsalud_it_...`. No utiliza `letrasypapeles_db` ni H2. El esquema se recrea al iniciar esta prueba.
+`VentaMysqlIT` es una prueba de integración adicional, separada de la suite habitual (265 pruebas en Semana 8). Requiere MySQL real y una base **exclusiva y desechable** llamada `petsalud_it_...`. No utiliza `letrasypapeles_db` ni H2. El esquema se recrea al iniciar esta prueba.
 
 - Caso de éxito: confirma la venta, sus dos asociaciones y los descuentos de ambos productos.
 - Caso de fallo: una restricción CHECK temporal de MySQL rechaza el INSERT de la venta. Un espía del repositorio fuerza previamente el envío de los UPDATE mediante `EntityManager.flush()` y después persiste la venta en MySQL real. Se verifica el stock descontado dentro de la transacción y, tras el fallo, el stock original, cero ventas y cero asociaciones mediante consultas nuevas. La restricción se elimina en `finally`.

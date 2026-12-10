@@ -80,7 +80,7 @@ class ProductoHttpTest {
         when(servicio.actualizarProducto(eq(7L), any())).thenReturn(producto());
         String body = "{\"nombre\":\"Alimento\",\"precio\":1000,\"stock\":3,\"categoria\":\"Alimentos\"}";
         mvc.perform(post("/api/productos").contentType("application/json").content(body).accept("application/hal+json"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$._links.self.href").value("http://localhost/api/productos/7"));
+                .andExpect(status().isCreated()).andExpect(header().string("Location", "http://localhost/api/productos/7")).andExpect(jsonPath("$._links.self.href").value("http://localhost/api/productos/7"));
         mvc.perform(put("/api/productos/7").contentType("application/json").content(body).accept("application/hal+json"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$._links.categoria").exists());
     }
@@ -98,5 +98,13 @@ class ProductoHttpTest {
     void sinTokenConserva401() throws Exception {
         mvc.perform(get("/api/productos")).andExpect(status().isUnauthorized());
         verifyNoInteractions(servicio);
+    }
+    @Test @WithMockUser(authorities = "ADMIN")
+    void eliminarInexistenteDevuelve404Json() throws Exception {
+        doThrow(new com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException("Recurso no encontrado"))
+                .when(servicio).eliminarProducto(99L);
+        mvc.perform(delete("/api/productos/99"))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.path").value("/api/productos/99"));
     }
 }

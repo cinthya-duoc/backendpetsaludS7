@@ -34,86 +34,93 @@ public class RecompensaController {
 
     @Operation(summary = "Asignar una recompensa a un usuario", description = "Operación exclusiva de ADMIN. El titular se indica en la ruta; el body incluye puntos y descripción. Los puntos son obligatorios entre 1 y 10000. La descripción es opcional, máximo 200 caracteres y sujeta al patrón permitido. El servicio asigna el usuario y la fecha. Usuario inexistente produce 400.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Recompensa con enlaces", useReturnTypeSchema = true,
+            @ApiResponse(responseCode = "201", headers = @io.swagger.v3.oas.annotations.headers.Header(
+                    name = "Location", description = "URL del recurso creado", schema = @Schema(type = "string", format = "uri")), description = "Recompensa con enlaces", useReturnTypeSchema = true,
                     content = @Content(mediaType = "application/hal+json", examples = {
-                            @ExampleObject(name = "Con datos", description = "IDs ilustrativos y usuario abreviado.", value = """
-                                    {
-                                      "id": 1,
-                                      "puntos": 100,
-                                      "descripcion": "Compra de productos",
-                                      "fecha": "2026-12-10T18:00:00",
-                                      "usuario": {
-                                        "id": 3
-                                      },
-                                      "_links": {
-                                        "self": {
-                                          "href": "http://localhost:8080/api/recompensas/1"
-                                        },
-                                        "recompensas-usuario": {
-                                          "href": "http://localhost:8080/api/recompensas/usuario/3"
-                                        },
-                                        "usuario": {
-                                          "href": "http://localhost:8080/api/usuarios/3"
-                                        }
-                                      }
-                                    }
-                                    """)
+                            @ExampleObject(name = "Con datos", description = "IDs ilustrativos y usuario ilustrativo.", value = """
+{
+  "id": 1,
+  "puntos": 100,
+  "descripcion": "Compra de productos",
+  "fecha": "2026-12-10T18:00:00",
+  "usuario": {
+    "id": 3,
+    "email": "cliente@example.com",
+    "nombre": "Usuario",
+    "apellido": "Prueba",
+    "telefono": "912345678",
+    "direccion": "Calle Central 123",
+    "rol": "CLIENTE"
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/recompensas/1"
+    },
+    "recompensas-usuario": {
+      "href": "http://localhost:8080/api/recompensas/usuario/3"
+    },
+    "usuario": {
+      "href": "http://localhost:8080/api/usuarios/3"
+    }
+  }
+}
+""")
                     })),
             @ApiResponse(responseCode = "400", description = "Parámetro mal formado o cuerpo inválido; puntos obligatorios de 1 a 10000 y descripción opcional de hasta 200 caracteres",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 400,
-                                      "error": "Bad Request",
-                                      "message": "Solicitud inválida",
-                                      "path": "/api/recompensas/usuario/3"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Solicitud inválida",
+  "path": "/api/recompensas/usuario/3"
+}
+"""))),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido, vencido o revocado",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 401,
-                                      "error": "Unauthorized",
-                                      "message": "Se requiere un token de acceso",
-                                      "path": "/api/recompensas/usuario/3"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 401,
+  "error": "Unauthorized",
+  "message": "Se requiere un token de acceso",
+  "path": "/api/recompensas/usuario/3"
+}
+"""))),
             @ApiResponse(responseCode = "403", description = "El rol no tiene permiso o la recompensa o el titular no corresponden al solicitante",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 403,
-                                      "error": "Forbidden",
-                                      "message": "No tiene permisos para este recurso",
-                                      "path": "/api/recompensas/usuario/3"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 403,
+  "error": "Forbidden",
+  "message": "No tiene permisos para este recurso",
+  "path": "/api/recompensas/usuario/3"
+}
+"""))),
             @ApiResponse(responseCode = "406", description = "Accept no admite el formato HAL",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 406,
-                                      "error": "Not Acceptable",
-                                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
-                                      "path": "/api/recompensas/usuario/3"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 406,
+  "error": "Not Acceptable",
+  "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+  "path": "/api/recompensas/usuario/3"
+}
+"""))),
             @ApiResponse(responseCode = "500", description = "Error interno inesperado",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 500,
-                                      "error": "Internal Server Error",
-                                      "message": "Error interno del servidor",
-                                      "path": "/api/recompensas/usuario/3"
-                                    }
-                                    """)))
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 500,
+  "error": "Internal Server Error",
+  "message": "Error interno del servidor",
+  "path": "/api/recompensas/usuario/3"
+}
+""")))
     })
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping(value = "/usuario/{usuarioId}", produces = MediaTypes.HAL_JSON_VALUE)
@@ -124,97 +131,109 @@ public class RecompensaController {
                     description = "Puntos obligatorios y descripción opcional", required = true,
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = Recompensa.class),
                             examples = @ExampleObject(value = """
-                                    {"puntos":100,"descripcion":"Compra de productos"}
-                                    """)))
+{
+  "puntos": 100,
+  "descripcion": "Compra de productos"
+}
+""")))
             @Valid @RequestBody Recompensa recompensa) {
         // El servicio conserva la asignación de puntos, titular y fecha.
         Recompensa nuevaRecompensa = recompensaService.agregarRecompensa(usuarioId, recompensa);
-        return ResponseEntity.ok(recompensaModelAssembler.toModel(nuevaRecompensa));
+        // La creación informa el recurso nuevo mediante 201 y Location.
+        return ResponseEntity.created(org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo(
+                org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn(RecompensaController.class)
+                        .obtenerRecompensaPorId(nuevaRecompensa.getId())).toUri()).body(recompensaModelAssembler.toModel(nuevaRecompensa));
     }
 
     @Operation(summary = "Consultar una recompensa por identificador", description = "Un usuario autenticado consulta sus propias recompensas; ADMIN puede consultar cualquiera. Una recompensa ajena o inexistente produce 403 para quien no es ADMIN. ADMIN recibe 404 sin cuerpo si no existe. Los enlaces de destino mantienen sus permisos.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Recompensa con enlaces", useReturnTypeSchema = true,
                     content = @Content(mediaType = "application/hal+json", examples = {
-                            @ExampleObject(name = "Con datos", description = "IDs ilustrativos y usuario abreviado.", value = """
-                                    {
-                                      "id": 1,
-                                      "puntos": 100,
-                                      "descripcion": "Compra de productos",
-                                      "fecha": "2026-12-10T18:00:00",
-                                      "usuario": {
-                                        "id": 3
-                                      },
-                                      "_links": {
-                                        "self": {
-                                          "href": "http://localhost:8080/api/recompensas/1"
-                                        },
-                                        "recompensas-usuario": {
-                                          "href": "http://localhost:8080/api/recompensas/usuario/3"
-                                        },
-                                        "usuario": {
-                                          "href": "http://localhost:8080/api/usuarios/3"
-                                        }
-                                      }
-                                    }
-                                    """)
+                            @ExampleObject(name = "Con datos", description = "IDs ilustrativos y usuario ilustrativo.", value = """
+{
+  "id": 1,
+  "puntos": 100,
+  "descripcion": "Compra de productos",
+  "fecha": "2026-12-10T18:00:00",
+  "usuario": {
+    "id": 3,
+    "email": "cliente@example.com",
+    "nombre": "Usuario",
+    "apellido": "Prueba",
+    "telefono": "912345678",
+    "direccion": "Calle Central 123",
+    "rol": "CLIENTE"
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/recompensas/1"
+    },
+    "recompensas-usuario": {
+      "href": "http://localhost:8080/api/recompensas/usuario/3"
+    },
+    "usuario": {
+      "href": "http://localhost:8080/api/usuarios/3"
+    }
+  }
+}
+""")
                     })),
             @ApiResponse(responseCode = "404", description = "Recompensa inexistente consultada por ADMIN; sin cuerpo", content = @Content),
             @ApiResponse(responseCode = "400", description = "Parámetro mal formado o cuerpo inválido; puntos obligatorios de 1 a 10000 y descripción opcional de hasta 200 caracteres",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 400,
-                                      "error": "Bad Request",
-                                      "message": "Solicitud inválida",
-                                      "path": "/api/recompensas/1"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Solicitud inválida",
+  "path": "/api/recompensas/1"
+}
+"""))),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido, vencido o revocado",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 401,
-                                      "error": "Unauthorized",
-                                      "message": "Se requiere un token de acceso",
-                                      "path": "/api/recompensas/1"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 401,
+  "error": "Unauthorized",
+  "message": "Se requiere un token de acceso",
+  "path": "/api/recompensas/1"
+}
+"""))),
             @ApiResponse(responseCode = "403", description = "El rol no tiene permiso o la recompensa o el titular no corresponden al solicitante",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 403,
-                                      "error": "Forbidden",
-                                      "message": "No tiene permisos para este recurso",
-                                      "path": "/api/recompensas/1"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 403,
+  "error": "Forbidden",
+  "message": "No tiene permisos para este recurso",
+  "path": "/api/recompensas/1"
+}
+"""))),
             @ApiResponse(responseCode = "406", description = "Accept no admite el formato HAL",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 406,
-                                      "error": "Not Acceptable",
-                                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
-                                      "path": "/api/recompensas/1"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 406,
+  "error": "Not Acceptable",
+  "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+  "path": "/api/recompensas/1"
+}
+"""))),
             @ApiResponse(responseCode = "500", description = "Error interno inesperado",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 500,
-                                      "error": "Internal Server Error",
-                                      "message": "Error interno del servidor",
-                                      "path": "/api/recompensas/1"
-                                    }
-                                    """)))
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 500,
+  "error": "Internal Server Error",
+  "message": "Error interno del servidor",
+  "path": "/api/recompensas/1"
+}
+""")))
     })
     @PreAuthorize("hasAuthority('ADMIN') or @propiedad.esDuenoDeRecompensa(#id, authentication)")
     @GetMapping(value = "/{id}", produces = MediaTypes.HAL_JSON_VALUE)
@@ -232,104 +251,110 @@ public class RecompensaController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Colección de recompensas con enlaces", useReturnTypeSchema = true,
                     content = @Content(mediaType = "application/hal+json", examples = {
-                            @ExampleObject(name = "Con datos", description = "IDs ilustrativos y usuario abreviado.", value = """
-                                    {
-                                      "_embedded": {
-                                        "recompensas": [
-                                          {
-                                            "id": 1,
-                                            "puntos": 100,
-                                            "descripcion": "Compra de productos",
-                                            "fecha": "2026-12-10T18:00:00",
-                                            "usuario": {
-                                              "id": 3
-                                            },
-                                            "_links": {
-                                              "self": {
-                                                "href": "http://localhost:8080/api/recompensas/1"
-                                              },
-                                              "recompensas-usuario": {
-                                                "href": "http://localhost:8080/api/recompensas/usuario/3"
-                                              },
-                                              "usuario": {
-                                                "href": "http://localhost:8080/api/usuarios/3"
-                                              }
-                                            }
-                                          }
-                                        ]
-                                      },
-                                      "_links": {
-                                        "self": {
-                                          "href": "http://localhost:8080/api/recompensas/usuario/3"
-                                        }
-                                      }
-                                    }
-                                    """),
+                            @ExampleObject(name = "Con datos", description = "IDs ilustrativos y usuario ilustrativo.", value = """
+{
+  "_embedded": {
+    "recompensas": [
+      {
+        "id": 1,
+        "puntos": 100,
+        "descripcion": "Compra de productos",
+        "fecha": "2026-12-10T18:00:00",
+        "usuario": {
+          "id": 3,
+          "email": "cliente@example.com",
+          "nombre": "Usuario",
+          "apellido": "Prueba",
+          "telefono": "912345678",
+          "direccion": "Calle Central 123",
+          "rol": "CLIENTE"
+        },
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/recompensas/1"
+          },
+          "recompensas-usuario": {
+            "href": "http://localhost:8080/api/recompensas/usuario/3"
+          },
+          "usuario": {
+            "href": "http://localhost:8080/api/usuarios/3"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/recompensas/usuario/3"
+    }
+  }
+}
+"""),
                             @ExampleObject(name = "Sin recompensas", value = """
-                                    {
-                                      "_links": {
-                                        "self": {
-                                          "href": "http://localhost:8080/api/recompensas/usuario/3"
-                                        }
-                                      }
-                                    }
-                                    """)
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/recompensas/usuario/3"
+    }
+  }
+}
+""")
                     })),
             @ApiResponse(responseCode = "400", description = "Parámetro mal formado o cuerpo inválido; puntos obligatorios de 1 a 10000 y descripción opcional de hasta 200 caracteres",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 400,
-                                      "error": "Bad Request",
-                                      "message": "Solicitud inválida",
-                                      "path": "/api/recompensas/usuario/3"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Solicitud inválida",
+  "path": "/api/recompensas/usuario/3"
+}
+"""))),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido, vencido o revocado",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 401,
-                                      "error": "Unauthorized",
-                                      "message": "Se requiere un token de acceso",
-                                      "path": "/api/recompensas/usuario/3"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 401,
+  "error": "Unauthorized",
+  "message": "Se requiere un token de acceso",
+  "path": "/api/recompensas/usuario/3"
+}
+"""))),
             @ApiResponse(responseCode = "403", description = "El rol no tiene permiso o la recompensa o el titular no corresponden al solicitante",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 403,
-                                      "error": "Forbidden",
-                                      "message": "No tiene permisos para este recurso",
-                                      "path": "/api/recompensas/usuario/3"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 403,
+  "error": "Forbidden",
+  "message": "No tiene permisos para este recurso",
+  "path": "/api/recompensas/usuario/3"
+}
+"""))),
             @ApiResponse(responseCode = "406", description = "Accept no admite el formato HAL",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 406,
-                                      "error": "Not Acceptable",
-                                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
-                                      "path": "/api/recompensas/usuario/3"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 406,
+  "error": "Not Acceptable",
+  "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+  "path": "/api/recompensas/usuario/3"
+}
+"""))),
             @ApiResponse(responseCode = "500", description = "Error interno inesperado",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 500,
-                                      "error": "Internal Server Error",
-                                      "message": "Error interno del servidor",
-                                      "path": "/api/recompensas/usuario/3"
-                                    }
-                                    """)))
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 500,
+  "error": "Internal Server Error",
+  "message": "Error interno del servidor",
+  "path": "/api/recompensas/usuario/3"
+}
+""")))
     })
     @PreAuthorize("hasAuthority('ADMIN') or @propiedad.esUsuario(#usuarioId, authentication)")
     @GetMapping(value = "/usuario/{usuarioId}", produces = MediaTypes.HAL_JSON_VALUE)
@@ -345,51 +370,53 @@ public class RecompensaController {
 
     @Operation(summary = "Eliminar una recompensa", description = "Eliminación física exclusiva de ADMIN. Devuelve 204 sin contenido. El servicio usa deleteById y no informa 404 si el ID ya está ausente.")
     @ApiResponses({
+        @ApiResponse(responseCode = "404", description = "El recurso que se intenta eliminar no existe",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "204", description = "Eliminación procesada sin cuerpo ni enlaces", content = @Content),
             @ApiResponse(responseCode = "400", description = "Parámetro mal formado o cuerpo inválido; puntos obligatorios de 1 a 10000 y descripción opcional de hasta 200 caracteres",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 400,
-                                      "error": "Bad Request",
-                                      "message": "Solicitud inválida",
-                                      "path": "/api/recompensas/1"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Solicitud inválida",
+  "path": "/api/recompensas/1"
+}
+"""))),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido, vencido o revocado",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 401,
-                                      "error": "Unauthorized",
-                                      "message": "Se requiere un token de acceso",
-                                      "path": "/api/recompensas/1"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 401,
+  "error": "Unauthorized",
+  "message": "Se requiere un token de acceso",
+  "path": "/api/recompensas/1"
+}
+"""))),
             @ApiResponse(responseCode = "403", description = "El rol no tiene permiso o la recompensa o el titular no corresponden al solicitante",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 403,
-                                      "error": "Forbidden",
-                                      "message": "No tiene permisos para este recurso",
-                                      "path": "/api/recompensas/1"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 403,
+  "error": "Forbidden",
+  "message": "No tiene permisos para este recurso",
+  "path": "/api/recompensas/1"
+}
+"""))),
             @ApiResponse(responseCode = "500", description = "Error interno inesperado",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T18:00:00Z",
-                                      "status": 500,
-                                      "error": "Internal Server Error",
-                                      "message": "Error interno del servidor",
-                                      "path": "/api/recompensas/1"
-                                    }
-                                    """)))
+{
+  "timestamp": "2026-12-10T18:00:00Z",
+  "status": 500,
+  "error": "Internal Server Error",
+  "message": "Error interno del servidor",
+  "path": "/api/recompensas/1"
+}
+""")))
     })
     @PreAuthorize("hasAuthority('ADMIN')")
     @DeleteMapping("/{id}")

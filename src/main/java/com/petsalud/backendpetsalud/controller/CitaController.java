@@ -57,7 +57,8 @@ public class CitaController {
     )
     @ApiResponses({
             @ApiResponse(
-                    responseCode = "200",
+                    responseCode = "201", headers = @io.swagger.v3.oas.annotations.headers.Header(
+                    name = "Location", description = "URL del recurso creado", schema = @Schema(type = "string", format = "uri")),
                     description = "Cita creada con enlaces de navegación",
                     // El esquema se obtiene del retorno EntityModel<Cita>.
                     useReturnTypeSchema = true,
@@ -68,34 +69,40 @@ public class CitaController {
                                     description = "IDs ilustrativos y relaciones abreviadas; "
                                             + "los enlaces reales usan los identificadores del recurso.",
                                     value = """
-                                        {
-                                          "id": 5,
-                                          "fechaHora": "2027-02-10T10:30:00",
-                                          "estado": "Agendada",
-                                          "motivo": "Control HATEOAS semana ocho",
-                                          "mascota": {
-                                            "id": 9,
-                                            "nombre": "Lunita HATEOAS"
-                                          },
-                                          "veterinario": {
-                                            "id": 4
-                                          },
-                                          "_links": {
-                                            "self": {
-                                              "href": "http://localhost:8080/api/citas/5"
-                                            },
-                                            "mascota": {
-                                              "href": "http://localhost:8080/api/mascotas/9"
-                                            },
-                                            "citas-mascota": {
-                                              "href": "http://localhost:8080/api/citas/mascota/9"
-                                            },
-                                            "expedientes-mascota": {
-                                              "href": "http://localhost:8080/api/expedientes/mascota/9"
-                                            }
-                                          }
-                                        }
-                                        """
+{
+  "id": 5,
+  "fechaHora": "2027-02-10T10:30:00",
+  "estado": "Agendada",
+  "motivo": "Control HATEOAS semana ocho",
+  "mascota": {
+    "id": 9,
+    "nombre": "Lunita HATEOAS"
+  },
+  "veterinario": {
+    "id": 4,
+    "email": "veterinario@example.com",
+    "nombre": "Usuario",
+    "apellido": "Prueba",
+    "telefono": "912345678",
+    "direccion": "Calle Central 123",
+    "rol": "VETERINARIO"
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/citas/5"
+    },
+    "mascota": {
+      "href": "http://localhost:8080/api/mascotas/9"
+    },
+    "citas-mascota": {
+      "href": "http://localhost:8080/api/citas/mascota/9"
+    },
+    "expedientes-mascota": {
+      "href": "http://localhost:8080/api/expedientes/mascota/9"
+    }
+  }
+}
+"""
                             )
                     )
             ),
@@ -170,7 +177,7 @@ public class CitaController {
             )
             @RequestParam
             @NotBlank
-            @Size(max = 200)
+            @Size(min = 1, max = 200)
             @Pattern(
                     regexp = Patrones.TEXTO_SEGURO,
                     message = "Contiene caracteres no permitidos"
@@ -182,7 +189,10 @@ public class CitaController {
                 mascotaId, veterinarioId, fechaHora, motivo
         );
         // Añadimos enlaces al recurso creado, conservando la lógica de agendamiento.
-        return ResponseEntity.ok(citaModelAssembler.toModel(nuevaCita));
+        // La creación informa el recurso nuevo mediante 201 y Location.
+        return ResponseEntity.created(org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo(
+                org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn(CitaController.class)
+                        .obtenerCitaPorId(nuevaCita.getId())).toUri()).body(citaModelAssembler.toModel(nuevaCita));
     }
 
     @Operation(
@@ -206,34 +216,40 @@ public class CitaController {
                                             + "y veterinario. Los enlaces se generan con los "
                                             + "identificadores reales y requieren autorización.",
                                     value = """
-                            {
-                              "id": 3,
-                              "fechaHora": "2027-01-20T10:00:00",
-                              "estado": "Agendada",
-                              "motivo": "Control general",
-                              "mascota": {
-                                "id": 9,
-                                "nombre": "Lunita HATEOAS"
-                              },
-                              "veterinario": {
-                                "id": 4
-                              },
-                              "_links": {
-                                "self": {
-                                  "href": "http://localhost:8080/api/citas/3"
-                                },
-                                "mascota": {
-                                  "href": "http://localhost:8080/api/mascotas/9"
-                                },
-                                "citas-mascota": {
-                                  "href": "http://localhost:8080/api/citas/mascota/9"
-                                },
-                                "expedientes-mascota": {
-                                  "href": "http://localhost:8080/api/expedientes/mascota/9"
-                                }
-                              }
-                            }
-                            """
+{
+  "id": 3,
+  "fechaHora": "2027-01-20T10:00:00",
+  "estado": "Agendada",
+  "motivo": "Control general",
+  "mascota": {
+    "id": 9,
+    "nombre": "Lunita HATEOAS"
+  },
+  "veterinario": {
+    "id": 4,
+    "email": "veterinario@example.com",
+    "nombre": "Usuario",
+    "apellido": "Prueba",
+    "telefono": "912345678",
+    "direccion": "Calle Central 123",
+    "rol": "VETERINARIO"
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/citas/3"
+    },
+    "mascota": {
+      "href": "http://localhost:8080/api/mascotas/9"
+    },
+    "citas-mascota": {
+      "href": "http://localhost:8080/api/citas/mascota/9"
+    },
+    "expedientes-mascota": {
+      "href": "http://localhost:8080/api/expedientes/mascota/9"
+    }
+  }
+}
+"""
                             )
                     )
             ),
@@ -318,34 +334,40 @@ public class CitaController {
                                     description = "IDs ilustrativos y relaciones abreviadas; "
                                             + "los enlaces reales usan los identificadores del recurso.",
                                     value = """
-                                        {
-                                          "id": 5,
-                                          "fechaHora": "2027-02-10T10:30:00",
-                                          "estado": "Completada",
-                                          "motivo": "Control HATEOAS semana ocho",
-                                          "mascota": {
-                                            "id": 9,
-                                            "nombre": "Lunita HATEOAS"
-                                          },
-                                          "veterinario": {
-                                            "id": 4
-                                          },
-                                          "_links": {
-                                            "self": {
-                                              "href": "http://localhost:8080/api/citas/5"
-                                            },
-                                            "mascota": {
-                                              "href": "http://localhost:8080/api/mascotas/9"
-                                            },
-                                            "citas-mascota": {
-                                              "href": "http://localhost:8080/api/citas/mascota/9"
-                                            },
-                                            "expedientes-mascota": {
-                                              "href": "http://localhost:8080/api/expedientes/mascota/9"
-                                            }
-                                          }
-                                        }
-                                        """
+{
+  "id": 5,
+  "fechaHora": "2027-02-10T10:30:00",
+  "estado": "Completada",
+  "motivo": "Control HATEOAS semana ocho",
+  "mascota": {
+    "id": 9,
+    "nombre": "Lunita HATEOAS"
+  },
+  "veterinario": {
+    "id": 4,
+    "email": "veterinario@example.com",
+    "nombre": "Usuario",
+    "apellido": "Prueba",
+    "telefono": "912345678",
+    "direccion": "Calle Central 123",
+    "rol": "VETERINARIO"
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/citas/5"
+    },
+    "mascota": {
+      "href": "http://localhost:8080/api/mascotas/9"
+    },
+    "citas-mascota": {
+      "href": "http://localhost:8080/api/citas/mascota/9"
+    },
+    "expedientes-mascota": {
+      "href": "http://localhost:8080/api/expedientes/mascota/9"
+    }
+  }
+}
+"""
                             )
                     )
             ),
@@ -425,6 +447,8 @@ public class CitaController {
                     + "Para conservar el historial, utiliza el cambio de estado."
     )
     @ApiResponses({
+        @ApiResponse(responseCode = "404", description = "El recurso que se intenta eliminar no existe",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "204",
                     description = "Eliminación procesada, sin contenido de respuesta",
@@ -500,63 +524,74 @@ public class CitaController {
                                     name = "Con citas",
                                     description = "Relaciones mascota y veterinario abreviadas. Los enlaces usan los IDs del recurso.",
                                     value = """
-                                        {
-                                          "_embedded": {
-                                            "citas": [
-                                              {
-                                                "id": 5,
-                                                "fechaHora": "2027-02-10T10:30:00",
-                                                "estado": "Agendada",
-                                                "motivo": "Control HATEOAS semana ocho",
-                                                "mascota": {
-                                                  "id": 9
-                                                },
-                                                "veterinario": {
-                                                  "id": 4
-                                                },
-                                                "_links": {
-                                                  "self": {
-                                                    "href": "http://localhost:8080/api/citas/5"
-                                                  },
-                                                  "mascota": {
-                                                    "href": "http://localhost:8080/api/mascotas/9"
-                                                  },
-                                                  "citas-mascota": {
-                                                    "href": "http://localhost:8080/api/citas/mascota/9"
-                                                  },
-                                                  "expedientes-mascota": {
-                                                    "href": "http://localhost:8080/api/expedientes/mascota/9"
-                                                  }
-                                                }
-                                              }
-                                            ]
-                                          },
-                                          "_links": {
-                                            "self": {
-                                              "href": "http://localhost:8080/api/citas/mascota/9"
-                                            },
-                                            "mascota": {
-                                              "href": "http://localhost:8080/api/mascotas/9"
-                                            }
-                                          }
-                                        }
-                                        """
+{
+  "_embedded": {
+    "citas": [
+      {
+        "id": 5,
+        "fechaHora": "2027-02-10T10:30:00",
+        "estado": "Agendada",
+        "motivo": "Control HATEOAS semana ocho",
+        "mascota": {
+          "id": 9,
+          "nombre": "Lunita",
+          "especie": "Canino",
+          "raza": "Mestizo",
+          "fechaNacimiento": "2020-05-10",
+          "sexo": "Hembra"
+        },
+        "veterinario": {
+          "id": 4,
+          "email": "veterinario@example.com",
+          "nombre": "Usuario",
+          "apellido": "Prueba",
+          "telefono": "912345678",
+          "direccion": "Calle Central 123",
+          "rol": "VETERINARIO"
+        },
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/citas/5"
+          },
+          "mascota": {
+            "href": "http://localhost:8080/api/mascotas/9"
+          },
+          "citas-mascota": {
+            "href": "http://localhost:8080/api/citas/mascota/9"
+          },
+          "expedientes-mascota": {
+            "href": "http://localhost:8080/api/expedientes/mascota/9"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/citas/mascota/9"
+    },
+    "mascota": {
+      "href": "http://localhost:8080/api/mascotas/9"
+    }
+  }
+}
+"""
                             ),
                             @ExampleObject(
                                     name = "Sin citas",
                                     description = "La colección vacía conserva sus enlaces y puede omitir _embedded.",
                                     value = """
-                                        {
-                                          "_links": {
-                                            "self": {
-                                              "href": "http://localhost:8080/api/citas/mascota/9"
-                                            },
-                                            "mascota": {
-                                              "href": "http://localhost:8080/api/mascotas/9"
-                                            }
-                                          }
-                                        }
-                                        """
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/citas/mascota/9"
+    },
+    "mascota": {
+      "href": "http://localhost:8080/api/mascotas/9"
+    }
+  }
+}
+"""
                             )
                             }
                     )
@@ -652,50 +687,50 @@ public class CitaController {
                                             description = "Datos de la cita abreviados. "
                                                     + "self conserva los límites consultados.",
                                             value = """
-                                    {
-                                      "_embedded": {
-                                        "citas": [
-                                          {
-                                            "id": 6,
-                                            "fechaHora": "2027-02-11T11:30:00",
-                                            "estado": "Completada",
-                                            "_links": {
-                                              "self": {
-                                                "href": "http://localhost:8080/api/citas/6"
-                                              },
-                                              "mascota": {
-                                                "href": "http://localhost:8080/api/mascotas/9"
-                                              },
-                                              "citas-mascota": {
-                                                "href": "http://localhost:8080/api/citas/mascota/9"
-                                              },
-                                              "expedientes-mascota": {
-                                                "href": "http://localhost:8080/api/expedientes/mascota/9"
-                                              }
-                                            }
-                                          }
-                                        ]
-                                      },
-                                      "_links": {
-                                        "self": {
-                                          "href": "http://localhost:8080/api/citas/entre-fechas?inicio=2027-02-11T00:00:00&fin=2027-02-11T23:59:59"
-                                        }
-                                      }
-                                    }
-                                    """
+{
+  "_embedded": {
+    "citas": [
+      {
+        "id": 6,
+        "fechaHora": "2027-02-11T11:30:00",
+        "estado": "Completada",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/citas/6"
+          },
+          "mascota": {
+            "href": "http://localhost:8080/api/mascotas/9"
+          },
+          "citas-mascota": {
+            "href": "http://localhost:8080/api/citas/mascota/9"
+          },
+          "expedientes-mascota": {
+            "href": "http://localhost:8080/api/expedientes/mascota/9"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/citas/entre-fechas?inicio=2027-02-11T00:00:00&fin=2027-02-11T23:59:59"
+    }
+  }
+}
+"""
                                     ),
                                     @ExampleObject(
                                             name = "Sin citas",
                                             description = "La colección vacía conserva self.",
                                             value = """
-                                    {
-                                      "_links": {
-                                        "self": {
-                                          "href": "http://localhost:8080/api/citas/entre-fechas?inicio=2027-02-11T00:00:00&fin=2027-02-11T23:59:59"
-                                        }
-                                      }
-                                    }
-                                    """
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/citas/entre-fechas?inicio=2027-02-11T00:00:00&fin=2027-02-11T23:59:59"
+    }
+  }
+}
+"""
                                     )
                             }
                     )
@@ -791,57 +826,68 @@ public class CitaController {
                                     name = "Con citas",
                                     description = "Relaciones abreviadas. self conserva las fechas utilizadas en la consulta.",
                                     value = """
-                                        {
-                                          "_embedded": {
-                                            "citas": [
-                                              {
-                                                "id": 6,
-                                                "fechaHora": "2027-02-11T11:30:00",
-                                                "estado": "Completada",
-                                                "motivo": "Control registro HATEOAS",
-                                                "mascota": {
-                                                  "id": 9
-                                                },
-                                                "veterinario": {
-                                                  "id": 4
-                                                },
-                                                "_links": {
-                                                  "self": {
-                                                    "href": "http://localhost:8080/api/citas/6"
-                                                  },
-                                                  "mascota": {
-                                                    "href": "http://localhost:8080/api/mascotas/9"
-                                                  },
-                                                  "citas-mascota": {
-                                                    "href": "http://localhost:8080/api/citas/mascota/9"
-                                                  },
-                                                  "expedientes-mascota": {
-                                                    "href": "http://localhost:8080/api/expedientes/mascota/9"
-                                                  }
-                                                }
-                                              }
-                                            ]
-                                          },
-                                          "_links": {
-                                            "self": {
-                                              "href": "http://localhost:8080/api/citas/entre-fechas?inicio=2027-02-11T00:00:00&fin=2027-02-11T23:59:59"
-                                            }
-                                          }
-                                        }
-                                        """
+{
+  "_embedded": {
+    "citas": [
+      {
+        "id": 6,
+        "fechaHora": "2027-02-11T11:30:00",
+        "estado": "Completada",
+        "motivo": "Control registro HATEOAS",
+        "mascota": {
+          "id": 9,
+          "nombre": "Lunita",
+          "especie": "Canino",
+          "raza": "Mestizo",
+          "fechaNacimiento": "2020-05-10",
+          "sexo": "Hembra"
+        },
+        "veterinario": {
+          "id": 4,
+          "email": "veterinario@example.com",
+          "nombre": "Usuario",
+          "apellido": "Prueba",
+          "telefono": "912345678",
+          "direccion": "Calle Central 123",
+          "rol": "VETERINARIO"
+        },
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/citas/6"
+          },
+          "mascota": {
+            "href": "http://localhost:8080/api/mascotas/9"
+          },
+          "citas-mascota": {
+            "href": "http://localhost:8080/api/citas/mascota/9"
+          },
+          "expedientes-mascota": {
+            "href": "http://localhost:8080/api/expedientes/mascota/9"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/citas/entre-fechas?inicio=2027-02-11T00:00:00&fin=2027-02-11T23:59:59"
+    }
+  }
+}
+"""
                             ),
                             @ExampleObject(
                                     name = "Sin citas",
                                     description = "La colección vacía conserva self y puede omitir _embedded.",
                                     value = """
-                                        {
-                                          "_links": {
-                                            "self": {
-                                              "href": "http://localhost:8080/api/citas/entre-fechas?inicio=2027-02-11T00:00:00&fin=2027-02-11T23:59:59"
-                                            }
-                                          }
-                                        }
-                                        """
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/citas/entre-fechas?inicio=2027-02-11T00:00:00&fin=2027-02-11T23:59:59"
+    }
+  }
+}
+"""
                             )
                             }
                     )
@@ -936,39 +982,45 @@ public class CitaController {
                     useReturnTypeSchema = true,
                     content = @Content(mediaType = "application/hal+json", examples = {
                             @ExampleObject(name = "Con citas", description = "Datos de cita abreviados.", value = """
-                                    {
-                                      "_embedded": {
-                                        "citas": [
-                                          {
-                                            "id": 6,
-                                            "estado": "Completada",
-                                            "_links": {
-                                              "self": {
-                                                "href": "http://localhost:8080/api/citas/6"
-                                              },
-                                              "mascota": {
-                                                "href": "http://localhost:8080/api/mascotas/9"
-                                              },
-                                              "citas-mascota": {
-                                                "href": "http://localhost:8080/api/citas/mascota/9"
-                                              },
-                                              "expedientes-mascota": {
-                                                "href": "http://localhost:8080/api/expedientes/mascota/9"
-                                              }
-                                            }
-                                          }
-                                        ]
-                                      },
-                                      "_links": {
-                                        "self": {
-                                          "href": "http://localhost:8080/api/citas"
-                                        }
-                                      }
-                                    }
-                                    """),
+{
+  "_embedded": {
+    "citas": [
+      {
+        "id": 6,
+        "estado": "Completada",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/citas/6"
+          },
+          "mascota": {
+            "href": "http://localhost:8080/api/mascotas/9"
+          },
+          "citas-mascota": {
+            "href": "http://localhost:8080/api/citas/mascota/9"
+          },
+          "expedientes-mascota": {
+            "href": "http://localhost:8080/api/expedientes/mascota/9"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/citas"
+    }
+  }
+}
+"""),
                             @ExampleObject(name = "Sin citas", value = """
-                                    {"_links":{"self":{"href":"http://localhost:8080/api/citas"}}}
-                                    """)
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/citas"
+    }
+  }
+}
+""")
                     })),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido, vencido o revocado",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),

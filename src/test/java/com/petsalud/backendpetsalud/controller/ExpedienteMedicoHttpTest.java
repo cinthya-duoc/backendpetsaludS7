@@ -264,7 +264,7 @@ class ExpedienteMedicoHttpTest {
                         .param("veterinarioId", "4")
                         .contentType("application/json")
                         .content(cuerpo))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(10))
                 .andExpect(jsonPath("$._links.self.href").value("http://localhost/api/expedientes/10"))
                 .andExpect(jsonPath("$.diagnostico")
@@ -401,7 +401,7 @@ class ExpedienteMedicoHttpTest {
         when(ventaService.realizarVenta(3L, java.util.List.of(1L, 2L))).thenReturn(ventaConProductos());
         mockMvc.perform(post("/api/ventas").param("usuarioId", "3")
                         .contentType("application/json").accept("application/hal+json").content("[1,2]"))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(10))
                 .andExpect(jsonPath("$.total").value(3700.00))
                 .andExpect(jsonPath("$._links.self.href").value("http://localhost/api/ventas/10"))

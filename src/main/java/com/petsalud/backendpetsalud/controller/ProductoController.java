@@ -56,7 +56,8 @@ public class ProductoController {
                     + "El precio debe ser mayor a 0 y el stock va de 0 a 100000."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Producto con enlaces de navegación", useReturnTypeSchema = true,
+            @ApiResponse(responseCode = "201", headers = @io.swagger.v3.oas.annotations.headers.Header(
+                    name = "Location", description = "URL del recurso creado", schema = @Schema(type = "string", format = "uri")), description = "Producto con enlaces de navegación", useReturnTypeSchema = true,
  content = @Content(mediaType = "application/hal+json", examples = {@ExampleObject(name = "Con enlaces", value = """
 {
   "id": 1,
@@ -130,14 +131,14 @@ public class ProductoController {
                             examples = @ExampleObject(
                                     name = "Nuevo producto",
                                     value = """
-                                        {
-                                          "nombre": "Alimento Premium Perro Adulto",
-                                          "descripcion": "Saco de 15 kg para perros adultos",
-                                          "precio": 45990.00,
-                                          "stock": 25,
-                                          "categoria": "Alimentos"
-                                        }
-                                        """
+{
+  "nombre": "Alimento Premium Perro Adulto",
+  "descripcion": "Saco de 15 kg para perros adultos",
+  "precio": 45990.0,
+  "stock": 25,
+  "categoria": "Alimentos"
+}
+"""
                             )
                     )
             )
@@ -145,7 +146,10 @@ public class ProductoController {
 
         // El servicio valida que el nombre no esté repetido antes de guardar.
         Producto nuevoProducto = productoService.agregarProducto(producto);
-        return ResponseEntity.ok(productoModelAssembler.toModel(nuevoProducto));
+        // La creación informa el recurso nuevo mediante 201 y Location.
+        return ResponseEntity.created(org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo(
+                org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn(ProductoController.class)
+                        .obtenerProductoPorId(nuevoProducto.getId())).toUri()).body(productoModelAssembler.toModel(nuevoProducto));
     }
 
     @Operation(
@@ -315,14 +319,14 @@ public class ProductoController {
                             examples = @ExampleObject(
                                     name = "Datos actualizados",
                                     value = """
-                                        {
-                                          "nombre": "Alimento Premium Perro Adulto",
-                                          "descripcion": "Saco de 15 kg para perros adultos",
-                                          "precio": 42990.00,
-                                          "stock": 40,
-                                          "categoria": "Alimentos"
-                                        }
-                                        """
+{
+  "nombre": "Alimento Premium Perro Adulto",
+  "descripcion": "Saco de 15 kg para perros adultos",
+  "precio": 42990.0,
+  "stock": 40,
+  "categoria": "Alimentos"
+}
+"""
                             )
                     )
             )
@@ -340,6 +344,8 @@ public class ProductoController {
                     + "Si el identificador no existe, la operación también responde 204."
     )
     @ApiResponses({
+        @ApiResponse(responseCode = "404", description = "El recurso que se intenta eliminar no existe",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "204",
                     description = "Eliminación procesada, sin contenido de respuesta",

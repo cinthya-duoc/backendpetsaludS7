@@ -113,7 +113,12 @@ public class CitaServiceImpl implements CitaService {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public void cancelarCita(Long id) {
+        // No dependemos del comportamiento silencioso de deleteById ante IDs ausentes.
+        if (!citaRepository.existsById(id)) {
+            throw new com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException("Recurso no encontrado");
+        }
         citaRepository.deleteById(id);
     }
 

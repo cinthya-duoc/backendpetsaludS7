@@ -72,7 +72,7 @@ class CitaControllerTest {
                 2L, 4L, fecha, "Control general"
         );
 
-        assertEquals(HttpStatus.OK, respuesta.getStatusCode());
+        assertEquals(HttpStatus.CREATED, respuesta.getStatusCode());
         assertNotNull(respuesta.getBody());
         assertEquals(cita, respuesta.getBody().getContent());
         org.junit.jupiter.api.Assertions.assertTrue(respuesta.getBody().hasLink("self"));

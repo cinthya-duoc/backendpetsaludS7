@@ -45,99 +45,111 @@ public class ExpedienteMedicoController {
                     + "El profesional asignado debe tener rol VETERINARIO. El body contiene descripción, diagnóstico y tratamiento. "
                     + "El servidor asigna la fecha y devuelve el registro con enlaces.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Registro clínico creado con enlaces",
+            @ApiResponse(responseCode = "201", headers = @io.swagger.v3.oas.annotations.headers.Header(
+                    name = "Location", description = "URL del recurso creado", schema = @Schema(type = "string", format = "uri")), description = "Registro clínico creado con enlaces",
                     useReturnTypeSchema = true,
                     content = @Content(mediaType = "application/hal+json",
                             examples = @ExampleObject(name = "Registro creado con HATEOAS",
                                     description = "IDs ilustrativos y relaciones abreviadas.", value = """
-                                    {
-                                      "id": 3,
-                                      "fecha": "2026-12-10T10:00:00",
-                                      "descripcion": "Seguimiento clinico",
-                                      "diagnostico": "Paciente estable",
-                                      "tratamiento": "Mantener controles",
-                                      "mascota": {
-                                        "id": 9
-                                      },
-                                      "veterinario": {
-                                        "id": 4
-                                      },
-                                      "_links": {
-                                        "self": {
-                                          "href": "http://localhost:8080/api/expedientes/3"
-                                        },
-                                        "mascota": {
-                                          "href": "http://localhost:8080/api/mascotas/9"
-                                        },
-                                        "historial-mascota": {
-                                          "href": "http://localhost:8080/api/expedientes/mascota/9"
-                                        },
-                                        "citas-mascota": {
-                                          "href": "http://localhost:8080/api/citas/mascota/9"
-                                        }
-                                      }
-                                    }
-                                    """))),
+{
+  "id": 3,
+  "fecha": "2026-12-10T10:00:00",
+  "descripcion": "Seguimiento clinico",
+  "diagnostico": "Paciente estable",
+  "tratamiento": "Mantener controles",
+  "mascota": {
+    "id": 9,
+    "nombre": "Lunita",
+    "especie": "Canino",
+    "raza": "Mestizo",
+    "fechaNacimiento": "2020-05-10",
+    "sexo": "Hembra"
+  },
+  "veterinario": {
+    "id": 4,
+    "email": "veterinario@example.com",
+    "nombre": "Usuario",
+    "apellido": "Prueba",
+    "telefono": "912345678",
+    "direccion": "Calle Central 123",
+    "rol": "VETERINARIO"
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/expedientes/3"
+    },
+    "mascota": {
+      "href": "http://localhost:8080/api/mascotas/9"
+    },
+    "historial-mascota": {
+      "href": "http://localhost:8080/api/expedientes/mascota/9"
+    },
+    "citas-mascota": {
+      "href": "http://localhost:8080/api/citas/mascota/9"
+    }
+  }
+}
+"""))),
             @ApiResponse(responseCode = "400", description = "Datos clínicos inválidos, parámetros ausentes, mascota o profesional inexistente o profesional sin rol VETERINARIO",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 400,
-                                      "error": "Bad Request",
-                                      "message": "Datos de registro inválidos",
-                                      "path": "/api/expedientes"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Datos de registro inválidos",
+  "path": "/api/expedientes"
+}
+"""))),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido, vencido o revocado",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 401,
-                                      "error": "Unauthorized",
-                                      "message": "Se requiere un token de acceso",
-                                      "path": "/api/expedientes"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 401,
+  "error": "Unauthorized",
+  "message": "Se requiere un token de acceso",
+  "path": "/api/expedientes"
+}
+"""))),
             @ApiResponse(responseCode = "403", description = "El usuario no tiene rol VETERINARIO ni ADMIN",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 403,
-                                      "error": "Forbidden",
-                                      "message": "No tiene permisos para este recurso",
-                                      "path": "/api/expedientes"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 403,
+  "error": "Forbidden",
+  "message": "No tiene permisos para este recurso",
+  "path": "/api/expedientes"
+}
+"""))),
             @ApiResponse(responseCode = "406", description = "Accept no admite el formato HAL",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 406,
-                                      "error": "Not Acceptable",
-                                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
-                                      "path": "/api/expedientes"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 406,
+  "error": "Not Acceptable",
+  "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+  "path": "/api/expedientes"
+}
+"""))),
             @ApiResponse(responseCode = "500", description = "Error interno inesperado",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 500,
-                                      "error": "Internal Server Error",
-                                      "message": "Error interno del servidor",
-                                      "path": "/api/expedientes"
-                                    }
-                                    """)))
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 500,
+  "error": "Internal Server Error",
+  "message": "Error interno del servidor",
+  "path": "/api/expedientes"
+}
+""")))
     })
     @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN')")
     @PostMapping(produces = MediaTypes.HAL_JSON_VALUE)
@@ -152,18 +164,19 @@ public class ExpedienteMedicoController {
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ExpedienteMedico.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "descripcion": "Seguimiento clinico",
-                                      "diagnostico": "Paciente estable",
-                                      "tratamiento": "Mantener controles"
-                                    }
-                                    """)))
+{
+  "descripcion": "Seguimiento clinico",
+  "diagnostico": "Paciente estable",
+  "tratamiento": "Mantener controles"
+}
+""")))
             @Valid @RequestBody ExpedienteMedico registro) {
         ExpedienteMedico nuevoRegistro = expedienteMedicoService.agregarRegistro(mascotaId, veterinarioId, registro);
         // El registro creado incluye enlaces según los permisos del solicitante.
-        return ResponseEntity.ok(
-                expedienteMedicoModelAssembler.toModel(nuevoRegistro)
-        );
+        return ResponseEntity.created(org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo(
+                org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn(ExpedienteMedicoController.class)
+                        .obtenerRegistroPorId(nuevoRegistro.getId())).toUri())
+                .body(expedienteMedicoModelAssembler.toModel(nuevoRegistro));
     }
 
     @Operation(
@@ -179,96 +192,107 @@ public class ExpedienteMedicoController {
                     content = @Content(mediaType = "application/hal+json",
                             examples = @ExampleObject(name = "Expediente con HATEOAS",
                                     description = "IDs ilustrativos; relaciones abreviadas.", value = """
-                                    {
-                                      "id": 1,
-                                      "fecha": "2026-12-10T10:00:00",
-                                      "descripcion": "Control general",
-                                      "diagnostico": "Paciente estable",
-                                      "tratamiento": "Mantener controles",
-                                      "mascota": {
-                                        "id": 9
-                                      },
-                                      "veterinario": {
-                                        "id": 4
-                                      },
-                                      "_links": {
-                                        "self": {
-                                          "href": "http://localhost:8080/api/expedientes/1"
-                                        },
-                                        "mascota": {
-                                          "href": "http://localhost:8080/api/mascotas/9"
-                                        },
-                                        "historial-mascota": {
-                                          "href": "http://localhost:8080/api/expedientes/mascota/9"
-                                        },
-                                        "citas-mascota": {
-                                          "href": "http://localhost:8080/api/citas/mascota/9"
-                                        }
-                                      }
-                                    }
-                                    """))),
+{
+  "id": 1,
+  "fecha": "2026-12-10T10:00:00",
+  "descripcion": "Control general",
+  "diagnostico": "Paciente estable",
+  "tratamiento": "Mantener controles",
+  "mascota": {
+    "id": 9,
+    "nombre": "Lunita",
+    "especie": "Canino",
+    "raza": "Mestizo",
+    "fechaNacimiento": "2020-05-10",
+    "sexo": "Hembra"
+  },
+  "veterinario": {
+    "id": 4,
+    "email": "veterinario@example.com",
+    "nombre": "Usuario",
+    "apellido": "Prueba",
+    "telefono": "912345678",
+    "direccion": "Calle Central 123",
+    "rol": "VETERINARIO"
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/expedientes/1"
+    },
+    "mascota": {
+      "href": "http://localhost:8080/api/mascotas/9"
+    },
+    "historial-mascota": {
+      "href": "http://localhost:8080/api/expedientes/mascota/9"
+    },
+    "citas-mascota": {
+      "href": "http://localhost:8080/api/citas/mascota/9"
+    }
+  }
+}
+"""))),
             @ApiResponse(responseCode = "400", description = "Identificador con formato numérico inválido",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 400,
-                                      "error": "Bad Request",
-                                      "message": "Solicitud mal formada",
-                                      "path": "/api/expedientes/1"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Solicitud mal formada",
+  "path": "/api/expedientes/1"
+}
+"""))),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido, vencido o revocado",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 401,
-                                      "error": "Unauthorized",
-                                      "message": "Se requiere un token de acceso",
-                                      "path": "/api/expedientes/1"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 401,
+  "error": "Unauthorized",
+  "message": "Se requiere un token de acceso",
+  "path": "/api/expedientes/1"
+}
+"""))),
             @ApiResponse(responseCode = "403", description = "El usuario no tiene rol VETERINARIO ni ADMIN",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 403,
-                                      "error": "Forbidden",
-                                      "message": "No tiene permisos para este recurso",
-                                      "path": "/api/expedientes/1"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 403,
+  "error": "Forbidden",
+  "message": "No tiene permisos para este recurso",
+  "path": "/api/expedientes/1"
+}
+"""))),
             // La consulta inexistente conserva la respuesta real sin cuerpo.
             @ApiResponse(responseCode = "404", description = "Expediente no encontrado", content = @Content),
             @ApiResponse(responseCode = "406", description = "Accept no admite el formato HAL del recurso",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 406,
-                                      "error": "Not Acceptable",
-                                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
-                                      "path": "/api/expedientes/1"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 406,
+  "error": "Not Acceptable",
+  "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+  "path": "/api/expedientes/1"
+}
+"""))),
             @ApiResponse(responseCode = "500", description = "Error interno inesperado",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 500,
-                                      "error": "Internal Server Error",
-                                      "message": "Error interno del servidor",
-                                      "path": "/api/expedientes/1"
-                                    }
-                                    """)))
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 500,
+  "error": "Internal Server Error",
+  "message": "Error interno del servidor",
+  "path": "/api/expedientes/1"
+}
+""")))
     })
     @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN')")
     @GetMapping(value = "/{id}", produces = MediaTypes.HAL_JSON_VALUE)
@@ -311,38 +335,38 @@ public class ExpedienteMedicoController {
                                             + "Para VETERINARIO y ADMIN, cada expediente "
                                             + "añade self hacia /api/expedientes/{id}.",
                                     value = """
-                                    {
-                                      "_embedded": {
-                                        "expedientes": [
-                                          {
-                                            "id": 2,
-                                            "descripcion": "Control general semana ocho",
-                                            "diagnostico": "Paciente estable",
-                                            "tratamiento": "Mantener controles preventivos",
-                                            "_links": {
-                                              "mascota": {
-                                                "href": "http://localhost:8080/api/mascotas/9"
-                                              },
-                                              "historial-mascota": {
-                                                "href": "http://localhost:8080/api/expedientes/mascota/9"
-                                              },
-                                              "citas-mascota": {
-                                                "href": "http://localhost:8080/api/citas/mascota/9"
-                                              }
-                                            }
-                                          }
-                                        ]
-                                      },
-                                      "_links": {
-                                        "self": {
-                                          "href": "http://localhost:8080/api/expedientes/mascota/9"
-                                        },
-                                        "mascota": {
-                                          "href": "http://localhost:8080/api/mascotas/9"
-                                        }
-                                      }
-                                    }
-                                    """
+{
+  "_embedded": {
+    "expedientes": [
+      {
+        "id": 2,
+        "descripcion": "Control general semana ocho",
+        "diagnostico": "Paciente estable",
+        "tratamiento": "Mantener controles preventivos",
+        "_links": {
+          "mascota": {
+            "href": "http://localhost:8080/api/mascotas/9"
+          },
+          "historial-mascota": {
+            "href": "http://localhost:8080/api/expedientes/mascota/9"
+          },
+          "citas-mascota": {
+            "href": "http://localhost:8080/api/citas/mascota/9"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/expedientes/mascota/9"
+    },
+    "mascota": {
+      "href": "http://localhost:8080/api/mascotas/9"
+    }
+  }
+}
+"""
                             )
                     )
             ),
@@ -423,56 +447,58 @@ public class ExpedienteMedicoController {
             description = "Eliminación física exclusiva de ADMIN. Devuelve 204 sin cuerpo ni enlaces. "
                     + "La operación actual usa deleteById y no informa 404 si el ID ya está ausente.")
     @ApiResponses({
+        @ApiResponse(responseCode = "404", description = "El recurso que se intenta eliminar no existe",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
             // Una respuesta 204 no debe incluir JSON ni enlaces HATEOAS.
             @ApiResponse(responseCode = "204", description = "Eliminación procesada, sin cuerpo", content = @Content),
             @ApiResponse(responseCode = "400", description = "Identificador con formato numérico inválido",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 400,
-                                      "error": "Bad Request",
-                                      "message": "Solicitud mal formada",
-                                      "path": "/api/expedientes/3"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Solicitud mal formada",
+  "path": "/api/expedientes/3"
+}
+"""))),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido, vencido o revocado",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 401,
-                                      "error": "Unauthorized",
-                                      "message": "Se requiere un token de acceso",
-                                      "path": "/api/expedientes/3"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 401,
+  "error": "Unauthorized",
+  "message": "Se requiere un token de acceso",
+  "path": "/api/expedientes/3"
+}
+"""))),
             @ApiResponse(responseCode = "403", description = "El usuario no tiene rol ADMIN",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 403,
-                                      "error": "Forbidden",
-                                      "message": "No tiene permisos para este recurso",
-                                      "path": "/api/expedientes/3"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 403,
+  "error": "Forbidden",
+  "message": "No tiene permisos para este recurso",
+  "path": "/api/expedientes/3"
+}
+"""))),
             @ApiResponse(responseCode = "500", description = "Error interno inesperado",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 500,
-                                      "error": "Internal Server Error",
-                                      "message": "Error interno del servidor",
-                                      "path": "/api/expedientes/3"
-                                    }
-                                    """)))
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 500,
+  "error": "Internal Server Error",
+  "message": "Error interno del servidor",
+  "path": "/api/expedientes/3"
+}
+""")))
     })
     @PreAuthorize("hasAuthority('ADMIN')")
     @DeleteMapping("/{id}")
@@ -493,97 +519,114 @@ public class ExpedienteMedicoController {
                     useReturnTypeSchema = true,
                     content = @Content(mediaType = "application/hal+json", examples = {
                             @ExampleObject(name = "Con expedientes", description = "IDs ilustrativos y relaciones abreviadas.", value = """
-                                    {
-                                      "_embedded": {
-                                        "expedientes": [
-                                          {
-                                            "id": 2,
-                                            "fecha": "2026-12-10T14:13:31",
-                                            "descripcion": "Control general semana ocho",
-                                            "diagnostico": "Paciente estable",
-                                            "tratamiento": "Mantener controles preventivos",
-                                            "mascota": {
-                                              "id": 9
-                                            },
-                                            "veterinario": {
-                                              "id": 4
-                                            },
-                                            "_links": {
-                                              "self": {
-                                                "href": "http://localhost:8080/api/expedientes/2"
-                                              },
-                                              "mascota": {
-                                                "href": "http://localhost:8080/api/mascotas/9"
-                                              },
-                                              "historial-mascota": {
-                                                "href": "http://localhost:8080/api/expedientes/mascota/9"
-                                              },
-                                              "citas-mascota": {
-                                                "href": "http://localhost:8080/api/citas/mascota/9"
-                                              }
-                                            }
-                                          }
-                                        ]
-                                      },
-                                      "_links": {
-                                        "self": {
-                                          "href": "http://localhost:8080/api/expedientes"
-                                        }
-                                      }
-                                    }
-                                    """),
+{
+  "_embedded": {
+    "expedientes": [
+      {
+        "id": 2,
+        "fecha": "2026-12-10T14:13:31",
+        "descripcion": "Control general semana ocho",
+        "diagnostico": "Paciente estable",
+        "tratamiento": "Mantener controles preventivos",
+        "mascota": {
+          "id": 9,
+          "nombre": "Lunita",
+          "especie": "Canino",
+          "raza": "Mestizo",
+          "fechaNacimiento": "2020-05-10",
+          "sexo": "Hembra"
+        },
+        "veterinario": {
+          "id": 4,
+          "email": "veterinario@example.com",
+          "nombre": "Usuario",
+          "apellido": "Prueba",
+          "telefono": "912345678",
+          "direccion": "Calle Central 123",
+          "rol": "VETERINARIO"
+        },
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/expedientes/2"
+          },
+          "mascota": {
+            "href": "http://localhost:8080/api/mascotas/9"
+          },
+          "historial-mascota": {
+            "href": "http://localhost:8080/api/expedientes/mascota/9"
+          },
+          "citas-mascota": {
+            "href": "http://localhost:8080/api/citas/mascota/9"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/expedientes"
+    }
+  }
+}
+"""),
                             @ExampleObject(name = "Sin expedientes", value = """
-                                    {"_links":{"self":{"href":"http://localhost:8080/api/expedientes"}}}
-                                    """)
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/expedientes"
+    }
+  }
+}
+""")
                     })),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido, vencido o revocado",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 401,
-                                      "error": "Unauthorized",
-                                      "message": "Se requiere un token de acceso",
-                                      "path": "/api/expedientes"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 401,
+  "error": "Unauthorized",
+  "message": "Se requiere un token de acceso",
+  "path": "/api/expedientes"
+}
+"""))),
             @ApiResponse(responseCode = "403", description = "El usuario no tiene rol VETERINARIO ni ADMIN",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 403,
-                                      "error": "Forbidden",
-                                      "message": "No tiene permisos para este recurso",
-                                      "path": "/api/expedientes"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 403,
+  "error": "Forbidden",
+  "message": "No tiene permisos para este recurso",
+  "path": "/api/expedientes"
+}
+"""))),
             @ApiResponse(responseCode = "406", description = "Accept no admite el formato HAL",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 406,
-                                      "error": "Not Acceptable",
-                                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
-                                      "path": "/api/expedientes"
-                                    }
-                                    """))),
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 406,
+  "error": "Not Acceptable",
+  "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+  "path": "/api/expedientes"
+}
+"""))),
             @ApiResponse(responseCode = "500", description = "Error interno inesperado",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErrorResponse.class),
                             examples = @ExampleObject(value = """
-                                    {
-                                      "timestamp": "2026-12-10T10:00:00Z",
-                                      "status": 500,
-                                      "error": "Internal Server Error",
-                                      "message": "Error interno del servidor",
-                                      "path": "/api/expedientes"
-                                    }
-                                    """)))
+{
+  "timestamp": "2026-12-10T10:00:00Z",
+  "status": 500,
+  "error": "Internal Server Error",
+  "message": "Error interno del servidor",
+  "path": "/api/expedientes"
+}
+""")))
     })
     @PreAuthorize("hasAnyAuthority('VETERINARIO','ADMIN')")
     @GetMapping(produces = MediaTypes.HAL_JSON_VALUE)

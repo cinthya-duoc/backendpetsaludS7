@@ -88,7 +88,7 @@ class ExpedienteMedicoPermisosTest {
 
         var respuesta = controlador.agregarRegistro(2L, 4L, registro);
 
-        assertEquals(HttpStatus.OK, respuesta.getStatusCode());
+        assertEquals(HttpStatus.CREATED, respuesta.getStatusCode());
         assertNotNull(respuesta.getBody());
         assertSame(registro, respuesta.getBody().getContent());
         assertTrue(respuesta.getBody().hasLink("self"));

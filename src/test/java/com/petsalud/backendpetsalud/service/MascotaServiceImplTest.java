@@ -247,6 +247,7 @@ class MascotaServiceImplTest {
 
     @Test
     void delegaLaEliminacionDeLaMascotaAlRepositorio() {
+        when(mascotaRepository.existsById(2L)).thenReturn(true);
         mascotaService.eliminarMascota(2L);
 
         // Comprueba la delegación; no ejecuta un borrado real ni sus cascadas.

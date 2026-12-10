@@ -42,7 +42,12 @@ public class RecompensaServiceImpl implements RecompensaService {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public void eliminarRecompensa(Long id) {
+        // No dependemos del comportamiento silencioso de deleteById ante IDs ausentes.
+        if (!recompensaRepository.existsById(id)) {
+            throw new com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException("Recurso no encontrado");
+        }
         recompensaRepository.deleteById(id);
     }
 }

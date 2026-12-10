@@ -43,7 +43,7 @@ class RecompensaHttpTest {
         when(servicio.agregarRecompensa(eq(3L), any())).thenReturn(recompensa());
         mvc.perform(post("/api/recompensas/usuario/3").contentType("application/json")
                 .accept("application/hal+json").content("{\"puntos\":100}"))
-                .andExpect(status().isOk()).andExpect(content().contentTypeCompatibleWith("application/hal+json"))
+                .andExpect(status().isCreated()).andExpect(content().contentTypeCompatibleWith("application/hal+json"))
                 .andExpect(jsonPath("$._links.self.href").value("http://localhost/api/recompensas/18"))
                 .andExpect(jsonPath("$._links.usuario.href").value("http://localhost/api/usuarios/3"));
         verify(servicio).agregarRecompensa(eq(3L), any());

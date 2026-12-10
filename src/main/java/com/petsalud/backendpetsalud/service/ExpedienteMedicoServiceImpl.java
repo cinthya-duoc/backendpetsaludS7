@@ -60,7 +60,12 @@ public class ExpedienteMedicoServiceImpl implements ExpedienteMedicoService {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public void eliminarRegistro(Long id) {
+        // No dependemos del comportamiento silencioso de deleteById ante IDs ausentes.
+        if (!expedienteMedicoRepository.existsById(id)) {
+            throw new com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException("Recurso no encontrado");
+        }
         expedienteMedicoRepository.deleteById(id);
     }
     @Override

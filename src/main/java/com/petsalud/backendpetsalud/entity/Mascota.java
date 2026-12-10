@@ -39,7 +39,7 @@ public class Mascota {
     private Long id;
 
     @NotBlank
-    @Size(max = 50)
+    @Size(min = 1, max = 50)
     @Pattern(
             regexp = Patrones.NOMBRE,
             message = "Solo puede contener letras"
@@ -53,7 +53,7 @@ public class Mascota {
     private String nombre;
 
     @NotBlank
-    @Size(max = 30)
+    @Size(min = 1, max = 30)
     @Pattern(
             regexp = Patrones.NOMBRE,
             message = "Solo puede contener letras"

@@ -51,7 +51,7 @@ class MascotaNegociacionFormatoTest {
         mvc.perform(post("/api/mascotas/propietario/3")
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept("application/hal+json").content(BODY))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(content().contentTypeCompatibleWith("application/hal+json"))
                 .andExpect(jsonPath("$.id").value(10));
         assertEquals(1, servicio.registros);

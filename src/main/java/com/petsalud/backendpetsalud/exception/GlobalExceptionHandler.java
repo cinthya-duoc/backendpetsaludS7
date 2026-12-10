@@ -32,6 +32,11 @@ public class GlobalExceptionHandler {
     @Autowired
     private ActividadSospechosaService actividadSospechosa;
 
+    @ExceptionHandler(RecursoNoEncontradoException.class)
+    public ResponseEntity<ErrorResponse> recursoNoEncontrado(RecursoNoEncontradoException ex, HttpServletRequest req) {
+        return respuesta(HttpStatus.NOT_FOUND, ex.getMessage(), req);
+    }
+
     // 409: email duplicado en el registro
     @ExceptionHandler(EmailDuplicadoException.class)
     public ResponseEntity<ErrorResponse> emailDuplicado(EmailDuplicadoException ex, HttpServletRequest req) {

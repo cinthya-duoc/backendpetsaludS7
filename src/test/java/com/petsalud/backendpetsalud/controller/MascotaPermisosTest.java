@@ -144,7 +144,7 @@ class MascotaPermisosTest {
 
         var respuesta = controlador.registrarMascota(3L, mascota);
 
-        assertEquals(HttpStatus.OK, respuesta.getStatusCode());
+        assertEquals(HttpStatus.CREATED, respuesta.getStatusCode());
         assertNotNull(respuesta.getBody());
         assertSame(mascota, respuesta.getBody().getContent());
 

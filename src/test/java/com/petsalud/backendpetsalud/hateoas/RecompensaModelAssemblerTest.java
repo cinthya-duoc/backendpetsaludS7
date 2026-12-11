@@ -36,4 +36,8 @@ class RecompensaModelAssemblerTest {
     void omiteEnlacesDeUsuarioSinIdentificador() {
         assertEquals(1, assembler.toModel(Recompensa.builder().id(18L).usuario(new Usuario()).build()).getLinks().toList().size());
     }
+    @Test
+    void saldoAgotadoOcultaCanje() {
+        assertFalse(assembler.toModel(Recompensa.builder().id(1L).puntos(0).build()).hasLink("canjear"));
+    }
 }

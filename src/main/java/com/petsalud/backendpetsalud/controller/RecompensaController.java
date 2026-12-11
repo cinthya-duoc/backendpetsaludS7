@@ -129,16 +129,16 @@ public class RecompensaController {
             @PathVariable Long usuarioId,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "Puntos obligatorios y descripción opcional", required = true,
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = Recompensa.class),
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = com.petsalud.backendpetsalud.dto.RecompensaAsignacionRequest.class),
                             examples = @ExampleObject(value = """
 {
   "puntos": 100,
   "descripcion": "Compra de productos"
 }
 """)))
-            @Valid @RequestBody Recompensa recompensa) {
+            @Valid @RequestBody com.petsalud.backendpetsalud.dto.RecompensaAsignacionRequest recompensa) {
         // El servicio conserva la asignación de puntos, titular y fecha.
-        Recompensa nuevaRecompensa = recompensaService.agregarRecompensa(usuarioId, recompensa);
+        Recompensa nuevaRecompensa = recompensaService.agregarRecompensa(usuarioId, recompensa.toEntity());
         // La creación informa el recurso nuevo mediante 201 y Location.
         return ResponseEntity.created(org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo(
                 org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn(RecompensaController.class)
@@ -426,5 +426,25 @@ public class RecompensaController {
         // Un 204 no devuelve cuerpo JSON ni enlaces HATEOAS.
         recompensaService.eliminarRecompensa(id);
         return ResponseEntity.noContent().build();
+    }
+    @Operation(summary = "Canjear puntos de una recompensa", description = "El titular o ADMIN puede descontar puntos de una recompensa. La cantidad debe ser positiva y no superar el saldo. El servidor bloquea el registro durante la transacción. Devuelve el saldo restante; no crea un comprobante independiente. Repetir la solicitud ejecuta otro canje.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Canje aplicado y saldo restante con enlaces", useReturnTypeSchema = true,
+                content = @Content(mediaType = "application/hal+json", examples = @ExampleObject(value = """
+                    {"id":1,"puntos":60,"descripcion":"Compra de productos","fecha":"2026-12-10T18:00:00","usuario":{"id":3,"email":"cliente@example.com","nombre":"Usuario","apellido":"Prueba","telefono":"912345678","direccion":"Calle Central 123","rol":"CLIENTE"},"_links":{"self":{"href":"http://localhost:8080/api/recompensas/1"},"canjear":{"href":"http://localhost:8080/api/recompensas/1/canjes"},"recompensas-usuario":{"href":"http://localhost:8080/api/recompensas/usuario/3"},"usuario":{"href":"http://localhost:8080/api/usuarios/3"}}}
+                    """))),
+        @ApiResponse(responseCode = "400", description = "Cantidad inválida o saldo insuficiente", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "401", description = "Token ausente o inválido", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "403", description = "Recompensa ajena o inexistente para el titular", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "404", description = "Recompensa inexistente para ADMIN", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "406", description = "Accept no admite HAL", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "500", description = "Error interno", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    @PreAuthorize("hasAuthority('ADMIN') or @propiedad.esDuenoDeRecompensa(#id, authentication)")
+    @PostMapping(value = "/{id}/canjes", produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<EntityModel<Recompensa>> canjearPuntos(
+            @Parameter(description = "Recompensa cuyo saldo se descontará", example = "1", required = true) @PathVariable Long id,
+            @Valid @RequestBody com.petsalud.backendpetsalud.dto.CanjeRecompensaRequest solicitud) {
+        return ResponseEntity.ok(recompensaModelAssembler.toModel(recompensaService.canjearPuntos(id, solicitud.puntos())));
     }
 }

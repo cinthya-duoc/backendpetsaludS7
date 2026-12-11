@@ -80,6 +80,9 @@ public class OpenApiConfig {
                                 mensajes.put("Fecha pasada", "La fecha de la cita es obligatoria y no puede estar en el pasado");
                                 mensajes.put("Rol inválido", "El usuario asignado debe tener rol VETERINARIO");
                                 mensajes.put("Horario ocupado", "El empleado ya tiene una cita en ese horario");
+                            } else if (ruta.endsWith("/canjes")) {
+                                mensajes.put("Saldo insuficiente", "Saldo de puntos insuficiente");
+                                mensajes.put("Cantidad inválida", "El canje requiere entre 1 y 10000 puntos");
                             } else if (ruta.endsWith("/estado")) {
                                 mensajes.put("Estado inválido", "Estado de cita no permitido");
                             } else if (metodo == io.swagger.v3.oas.models.PathItem.HttpMethod.POST && ruta.equals("/api/ventas")) {

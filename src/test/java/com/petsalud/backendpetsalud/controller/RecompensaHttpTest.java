@@ -115,4 +115,35 @@ class RecompensaHttpTest {
         mvc.perform(get("/api/recompensas/18")).andExpect(status().isUnauthorized());
         verifyNoInteractions(servicio);
     }
+    @Test @WithMockUser(authorities = "CLIENTE")
+    void titularCanjeaConSaldoYEnlace() throws Exception {
+        when(propiedad.esDuenoDeRecompensa(eq(18L), any())).thenReturn(true);
+        var saldo = recompensa(); saldo.setPuntos(60);
+        when(servicio.canjearPuntos(18L, 40)).thenReturn(saldo);
+        mvc.perform(post("/api/recompensas/18/canjes").contentType("application/json")
+                .accept("application/hal+json").content("{\"puntos\":40}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.puntos").value(60))
+                .andExpect(jsonPath("$._links.canjear.href").value("http://localhost/api/recompensas/18/canjes"));
+    }
+    @Test @WithMockUser(authorities = "CLIENTE")
+    void noCanjeaRecompensaAjena() throws Exception {
+        mvc.perform(post("/api/recompensas/18/canjes").contentType("application/json").content("{\"puntos\":40}"))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(servicio);
+    }
+    @Test @WithMockUser(authorities = "ADMIN")
+    void administradorPuedeGestionarCanje() throws Exception {
+        var saldo = recompensa(); saldo.setPuntos(0);
+        when(servicio.canjearPuntos(18L, 100)).thenReturn(saldo);
+        mvc.perform(post("/api/recompensas/18/canjes").contentType("application/json").content("{\"puntos\":100}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.puntos").value(0))
+                .andExpect(jsonPath("$._links.canjear").doesNotExist());
+    }
+    @ParameterizedTest @ValueSource(strings = {"{}", "{\"puntos\":0}", "{\"puntos\":-1}"})
+    @WithMockUser(authorities = "ADMIN")
+    void cantidadInvalidaRechazadaPorWeb(String body) throws Exception {
+        mvc.perform(post("/api/recompensas/18/canjes").contentType("application/json").content(body))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(servicio);
+    }
 }

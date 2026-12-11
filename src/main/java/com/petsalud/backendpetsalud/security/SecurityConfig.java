@@ -106,6 +106,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/productos/stock-bajo").hasAuthority("ADMIN")
                 // Reporte de todas las ventas
                 .requestMatchers(HttpMethod.GET, "/api/ventas").hasAuthority("ADMIN")
+                // El titular puede solicitar un canje; @PreAuthorize comprueba propiedad.
+                .requestMatchers(HttpMethod.POST, "/api/recompensas/*/canjes").authenticated()
                 // Enviar notificaciones y asignar recompensas
                 .requestMatchers(HttpMethod.POST, "/api/notificaciones/**").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/recompensas/**").hasAuthority("ADMIN")

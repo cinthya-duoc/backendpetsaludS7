@@ -10,14 +10,14 @@ El repositorio y la carpeta local se llaman `backendpetsaludS8`. La entrega de S
 
 | Verificación | Resultado registrado el 10 de diciembre de 2026 |
 |---|---|
-| OpenAPI | 33 operaciones documentadas en las seis áreas requeridas |
+| OpenAPI | 34 operaciones documentadas en las seis áreas requeridas |
 | HATEOAS | `EntityModel` y `CollectionModel`, con respuestas `application/hal+json` y enlaces dinámicos |
 | Swagger y Postman | Comprobaciones manuales de navegación, permisos, validación, creación, actualización y eliminación; colección importada desde la especificación final |
-| Suite automatizada | 265 pruebas aprobadas, sin fallos, errores ni omitidas; contexto Spring con H2 |
+| Suite automatizada | 280 pruebas aprobadas, sin fallos, errores ni omitidas; contexto Spring con H2 |
 | JaCoCo en ocho clases seleccionadas | 99,19 % de líneas (245/247) y 100 % de ramas (46/46); umbral de líneas del 80 % cumplido |
 | Especificación entregable | [`openapi.json`](openapi.json), en la raíz del proyecto para facilitar la revisión docente |
 
-Las comprobaciones manuales de Semana 8 no equivalen a una ejecución automática de Postman Runner. Las dos pruebas históricas de integración MySQL se ejecutan por separado y no se suman a las 265 pruebas de la suite habitual. El porcentaje de cobertura corresponde únicamente a las ocho clases indicadas más adelante.
+Las comprobaciones manuales de Semana 8 no equivalen a una ejecución automática de Postman Runner. Las dos pruebas históricas de integración MySQL se ejecutan por separado y no se suman a las 280 pruebas de la suite habitual. El porcentaje de cobertura corresponde únicamente a las ocho clases indicadas más adelante.
 
 El informe se entrega por separado en AVA, con las evidencias insertadas. Los archivos de [`docs/semana7`](docs/semana7) se conservan como antecedentes; para Semana 8 se utiliza `openapi.json` de la raíz.
 
@@ -181,7 +181,7 @@ Con la API iniciada:
 | Expedientes médicos | 5 | Mascota, historial y citas; enlace individual solo para personal autorizado |
 | Productos | 7 | Recurso individual, catálogo y filtro por categoría |
 | Ventas | 4 | Recurso individual, compras del titular y productos asociados; listado general solo para ADMIN |
-| Recompensas | 4 | Recurso individual, recompensas del titular y usuario |
+| Recompensas | 5 | Recurso individual, recompensas del titular y usuario |
 
 ### Formato y decisiones de navegación
 
@@ -208,7 +208,7 @@ La dirección del ejemplo es ilustrativa. Una colección con resultados incluye 
 
 Los enlaces no sustituyen la autorización: cada destino comprueba nuevamente el token y los permisos. El historial médico del CLIENTE omite el enlace individual del expediente, ya que esa ruta está reservada a VETERINARIO y ADMIN. El listado general de ventas se enlaza solo para ADMIN. La ausencia de un enlace no constituye por sí sola una medida de seguridad.
 
-El enlace `usuario` de una recompensa lleva a un endpoint que devuelve JSON convencional: usa `Accept: application/json` al seguirlo. Usuarios y Notificaciones quedan fuera de las seis áreas adaptadas a HAL. Recompensas permite asignar puntos y consultarlos; no incorpora una operación de canje ni acumulación automática por venta.
+El enlace `usuario` de una recompensa lleva a un endpoint que devuelve JSON convencional: usa `Accept: application/json` al seguirlo. Usuarios y Notificaciones quedan fuera de las seis áreas adaptadas a HAL. Recompensas permite asignar puntos y canjearlos mediante POST `/api/recompensas/{id}/canjes` con body `{"puntos":40}`. El titular o ADMIN puede descontar del saldo de una recompensa; se rechaza saldo insuficiente, se permite agotarlo y se omite el enlace `canjear` al llegar a cero. El servicio utiliza transacción y bloqueo pesimista del registro. El canje responde 200 porque modifica el saldo sin crear un comprobante independiente; no es idempotente y repetirlo descuenta nuevamente. No se agrega acumulación automática por venta ni un historial separado de canjes.
 
 ### Autenticación y uso de Swagger
 
@@ -380,6 +380,7 @@ Los errores manejados por la API usan el siguiente formato JSON; algunos GET res
 | GET | `/api/notificaciones/usuario/{usuarioId}` y `/no-leidas` | Propio | — | ✅ |
 | PUT | `/api/notificaciones/{id}/leida` | Propio | — | ✅ |
 | POST | `/api/recompensas/usuario/{usuarioId}` | — | — | ✅ |
+| POST | `/api/recompensas/{id}/canjes` | Propio | Propio | ✅ |
 | GET | `/api/recompensas/{id}` | Propio | Propio | ✅ |
 | GET | `/api/recompensas/usuario/{usuarioId}` | Propio | Propio | ✅ |
 | DELETE | `/api/notificaciones/{id}`, `/api/recompensas/{id}` | — | — | ✅ |
@@ -488,7 +489,7 @@ H2 se utiliza únicamente en pruebas. La API normal sigue utilizando MySQL y `le
 
 ### Resultados verificados
 
-La ejecución final de Semana 8 registró **265 pruebas, 0 fallos, 0 errores y 0 omitidas** el 10 de diciembre de 2026. Incluye los casos anteriores y las pruebas nuevas de ensambladores, respuestas HAL, colecciones vacías, negociación de formato y permisos. Los casos parametrizados cuentan como ejecuciones independientes.
+La ejecución final de Semana 8 registró **280 pruebas, 0 fallos, 0 errores y 0 omitidas** el 10 de diciembre de 2026. Incluye los casos anteriores y las pruebas nuevas de ensambladores, respuestas HAL, colecciones vacías, negociación de formato y permisos. Los casos parametrizados cuentan como ejecuciones independientes.
 
 | Clase | Ejecuciones |
 |---|---:|
@@ -504,7 +505,7 @@ La ejecución final de Semana 8 registró **265 pruebas, 0 fallos, 0 errores y 0
 | `MascotaPermisosTest` | 11 |
 | `MetodoHttpNoPermitidoTest` | 1 |
 | `ProductoHttpTest` | 10 |
-| `RecompensaHttpTest` | 14 |
+| `RecompensaHttpTest` | 20 |
 | `UsuarioControllerTest` | 3 |
 | `UsuarioRegistroTest` | 4 |
 | `VentaPermisosTest` | 12 |
@@ -515,7 +516,7 @@ La ejecución final de Semana 8 registró **265 pruebas, 0 fallos, 0 errores y 0
 | `ExpedienteMedicoModelAssemblerTest` | 6 |
 | `MascotaModelAssemblerTest` | 2 |
 | `ProductoModelAssemblerTest` | 2 |
-| `RecompensaModelAssemblerTest` | 3 |
+| `RecompensaModelAssemblerTest` | 4 |
 | `VentaModelAssemblerTest` | 5 |
 | `JwtUtilTest` | 6 |
 | `PropiedadMascotaTest` | 5 |
@@ -524,6 +525,7 @@ La ejecución final de Semana 8 registró **265 pruebas, 0 fallos, 0 errores y 0
 | `EliminacionRecursoTest` | 10 |
 | `ExpedienteMedicoServiceImplTest` | 11 |
 | `MascotaServiceImplTest` | 9 |
+| `RecompensaCanjeTest` | 8 |
 | `UsuarioServiceImplTest` | 8 |
 | `VentaServiceImplTest` | 23 |
 
@@ -696,7 +698,7 @@ En la verificación local, dos instancias conectadas al mismo MySQL rechazaron c
 
 `VentaServiceImpl.realizarVenta` usa `@Transactional`: el descuento de inventario y el registro de la venta se confirman juntos. Una excepción de ejecución revierte la operación completa.
 
-`VentaMysqlIT` es una prueba de integración adicional, separada de la suite habitual (265 pruebas en Semana 8). Requiere MySQL real y una base **exclusiva y desechable** llamada `petsalud_it_...`. No utiliza `letrasypapeles_db` ni H2. El esquema se recrea al iniciar esta prueba.
+`VentaMysqlIT` es una prueba de integración adicional, separada de la suite habitual (280 pruebas en Semana 8). Requiere MySQL real y una base **exclusiva y desechable** llamada `petsalud_it_...`. No utiliza `letrasypapeles_db` ni H2. El esquema se recrea al iniciar esta prueba.
 
 - Caso de éxito: confirma la venta, sus dos asociaciones y los descuentos de ambos productos.
 - Caso de fallo: una restricción CHECK temporal de MySQL rechaza el INSERT de la venta. Un espía del repositorio fuerza previamente el envío de los UPDATE mediante `EntityManager.flush()` y después persiste la venta en MySQL real. Se verifica el stock descontado dentro de la transacción y, tras el fallo, el stock original, cero ventas y cero asociaciones mediante consultas nuevas. La restricción se elimina en `finally`.
@@ -737,3 +739,7 @@ El error de restricción `rechazar_venta_it` que aparece en el log es el fallo i
 ---
 
 **Equipo:** Cinthya Guzmán, Mercedes Malandrino y Matías Suárez – Duoc UC Online, Analista Programador
+
+### Verificación del canje de Semana 8
+
+`docs/semana8/verificacion-canje.json` registra una comprobación HTTP real con MySQL: asignación 201, rechazo de canje ajeno 403, descuento parcial 200, saldo insuficiente 400 sin modificar el saldo y canje total con saldo cero. La recompensa temporal se eliminó al finalizar. El bloqueo pesimista está configurado; esta comprobación no es una prueba de carga concurrente.

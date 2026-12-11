@@ -40,7 +40,7 @@ def main():
         if not any(ruta.startswith("/api/" + area) for area in AREAS):
             continue
         for metodo, operacion in operaciones.items():
-            if metodo == "post" and "201" not in operacion["responses"]:
+            if metodo == "post" and not ruta.endswith("/canjes") and "201" not in operacion["responses"]:
                 raise ValueError(f"La creación {ruta} debe declarar 201")
     # No sobrescribe el entregable cuando la validación falla.
     salida = RAIZ / "openapi.json"

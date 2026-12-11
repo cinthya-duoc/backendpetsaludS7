@@ -152,21 +152,21 @@
           }
         ],
         "responses": {
-          "406": {
-            "description": "Accept no admite el formato HAL del recurso",
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 406": {
+                  "Error 401": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 406,
-                      "error": "Not Acceptable",
-                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
                       "path": "/api/productos/2"
                     }
                   }
@@ -196,27 +196,30 @@
               }
             }
           },
-          "500": {
-            "description": "Error interno inesperado",
+          "406": {
+            "description": "Accept no admite el formato HAL del recurso",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 500": {
+                  "Error 406": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
+                      "status": 406,
+                      "error": "Not Acceptable",
+                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
                       "path": "/api/productos/2"
                     }
                   }
                 }
               }
             }
+          },
+          "404": {
+            "description": "Producto no encontrado"
           },
           "200": {
             "description": "Producto con enlaces de navegación",
@@ -252,30 +255,27 @@
               }
             }
           },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
+          "500": {
+            "description": "Error interno inesperado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 401": {
+                  "Error 500": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
                       "path": "/api/productos/2"
                     }
                   }
                 }
               }
             }
-          },
-          "404": {
-            "description": "Producto no encontrado"
           }
         },
         "security": [
@@ -328,6 +328,50 @@
           "required": true
         },
         "responses": {
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
+                      "path": "/api/productos/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El usuario no tiene rol ADMIN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 403": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
+                      "path": "/api/productos/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "406": {
             "description": "Accept no admite el formato HAL del recurso",
             "content": {
@@ -343,28 +387,6 @@
                       "status": 406,
                       "error": "Not Acceptable",
                       "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
-                      "path": "/api/productos/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
                       "path": "/api/productos/2"
                     }
                   }
@@ -406,21 +428,21 @@
               }
             }
           },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
+          "500": {
+            "description": "Error interno inesperado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 401": {
+                  "Error 500": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
                       "path": "/api/productos/2"
                     }
                   }
@@ -443,28 +465,6 @@
                       "status": 400,
                       "error": "Bad Request",
                       "message": "Solicitud mal formada",
-                      "path": "/api/productos/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "El usuario no tiene rol ADMIN",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 403": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
                       "path": "/api/productos/2"
                     }
                   }
@@ -500,31 +500,6 @@
           }
         ],
         "responses": {
-          "400": {
-            "description": "El identificador no tiene un formato numérico válido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/productos/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "204": {
-            "description": "Eliminación procesada, sin contenido de respuesta"
-          },
           "404": {
             "description": "El recurso que se intenta eliminar no existe",
             "content": {
@@ -584,6 +559,31 @@
                       "status": 500,
                       "error": "Internal Server Error",
                       "message": "Error interno del servidor",
+                      "path": "/api/productos/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Eliminación procesada, sin contenido de respuesta"
+          },
+          "400": {
+            "description": "El identificador no tiene un formato numérico válido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Solicitud inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
                       "path": "/api/productos/2"
                     }
                   }
@@ -667,6 +667,87 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Mascota registrada con enlaces de navegación",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                },
+                "examples": {
+                  "Mascota registrada con HATEOAS": {
+                    "description": "El ID lo asigna el servidor. Los enlaces se generan usando ese identificador.",
+                    "value": {
+                      "id": 10,
+                      "nombre": "Luna",
+                      "especie": "Canino",
+                      "raza": "Mestizo",
+                      "fechaNacimiento": "2020-05-10",
+                      "sexo": "Hembra",
+                      "_links": {
+                        "self": {
+                          "href": "http://localhost:8080/api/mascotas/10"
+                        },
+                        "citas": {
+                          "href": "http://localhost:8080/api/citas/mascota/10"
+                        },
+                        "expedientes": {
+                          "href": "http://localhost:8080/api/expedientes/mascota/10"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La mascota es ajena o inexistente para el cliente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 403": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
+                      "path": "/api/mascotas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
+                      "path": "/api/mascotas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Mascota no encontrada para el personal autorizado"
+          },
           "400": {
             "description": "El identificador no tiene un formato numérico válido",
             "content": {
@@ -705,87 +786,6 @@
                       "error": "Internal Server Error",
                       "message": "Error interno del servidor",
                       "path": "/api/mascotas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Mascota no encontrada para el personal autorizado"
-          },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
-                      "path": "/api/mascotas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "La mascota es ajena o inexistente para el cliente",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 403": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
-                      "path": "/api/mascotas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Mascota registrada con enlaces de navegación",
-            "content": {
-              "application/hal+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EntityModelMascota"
-                },
-                "examples": {
-                  "Mascota registrada con HATEOAS": {
-                    "description": "El ID lo asigna el servidor. Los enlaces se generan usando ese identificador.",
-                    "value": {
-                      "id": 10,
-                      "nombre": "Luna",
-                      "especie": "Canino",
-                      "raza": "Mestizo",
-                      "fechaNacimiento": "2020-05-10",
-                      "sexo": "Hembra",
-                      "_links": {
-                        "self": {
-                          "href": "http://localhost:8080/api/mascotas/10"
-                        },
-                        "citas": {
-                          "href": "http://localhost:8080/api/citas/mascota/10"
-                        },
-                        "expedientes": {
-                          "href": "http://localhost:8080/api/expedientes/mascota/10"
-                        }
-                      }
                     }
                   }
                 }
@@ -843,6 +843,28 @@
           "required": true
         },
         "responses": {
+          "403": {
+            "description": "La mascota es ajena o inexistente para el cliente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 403": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
+                      "path": "/api/mascotas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "200": {
             "description": "Mascota actualizada con enlaces de navegación",
             "content": {
@@ -877,28 +899,6 @@
               }
             }
           },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
-                      "path": "/api/mascotas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "401": {
             "description": "Token ausente, inválido, vencido o revocado",
             "content": {
@@ -921,28 +921,6 @@
               }
             }
           },
-          "403": {
-            "description": "La mascota es ajena o inexistente para el cliente",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 403": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
-                      "path": "/api/mascotas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "400": {
             "description": "Datos inválidos, cuerpo ausente o mal formado, identificador mal formado o mascota no encontrada después de superar la autorización",
             "content": {
@@ -958,6 +936,28 @@
                       "status": 400,
                       "error": "Bad Request",
                       "message": "Solicitud mal formada",
+                      "path": "/api/mascotas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
                       "path": "/api/mascotas/2"
                     }
                   }
@@ -993,31 +993,6 @@
           }
         ],
         "responses": {
-          "400": {
-            "description": "El identificador no tiene un formato numérico válido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/mascotas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "204": {
-            "description": "Eliminación procesada, sin contenido de respuesta"
-          },
           "404": {
             "description": "El recurso que se intenta eliminar no existe",
             "content": {
@@ -1062,21 +1037,24 @@
               }
             }
           },
-          "500": {
-            "description": "Error interno inesperado, por ejemplo, una restricción de integridad al eliminar",
+          "204": {
+            "description": "Eliminación procesada, sin contenido de respuesta"
+          },
+          "400": {
+            "description": "El identificador no tiene un formato numérico válido",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 500": {
+                  "Solicitud inválida": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
                       "path": "/api/mascotas/2"
                     }
                   }
@@ -1099,6 +1077,28 @@
                       "status": 403,
                       "error": "Forbidden",
                       "message": "No tiene permisos para este recurso",
+                      "path": "/api/mascotas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno inesperado, por ejemplo, una restricción de integridad al eliminar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
                       "path": "/api/mascotas/2"
                     }
                   }
@@ -1152,6 +1152,50 @@
           }
         ],
         "responses": {
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
+                      "path": "/api/citas/2/estado"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El usuario no tiene rol VETERINARIO ni ADMIN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 403": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
+                      "path": "/api/citas/2/estado"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "400": {
             "description": "Estado no permitido, parámetro ausente, identificador mal formado o cita inexistente",
             "content": {
@@ -1253,50 +1297,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "El usuario no tiene rol VETERINARIO ni ADMIN",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 403": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
-                      "path": "/api/citas/2/estado"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
-                      "path": "/api/citas/2/estado"
-                    }
-                  }
-                }
-              }
-            }
           }
         },
         "security": [
@@ -1358,6 +1358,28 @@
         "description": "Listado general exclusivo de ADMIN, protegido por ruta y método. Devuelve una colección HAL con self y enlaces en cada venta. Sin resultados conserva self y puede omitir _embedded.",
         "operationId": "listarTodasLasVentas",
         "responses": {
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
+                      "path": "/api/ventas"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "406": {
             "description": "Accept no admite el formato HAL",
             "content": {
@@ -1380,21 +1402,21 @@
               }
             }
           },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
+          "500": {
+            "description": "Error interno inesperado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 401": {
+                  "Error 500": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
                       "path": "/api/ventas"
                     }
                   }
@@ -1500,28 +1522,6 @@
                 }
               }
             }
-          },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
-                      "path": "/api/ventas"
-                    }
-                  }
-                }
-              }
-            }
           }
         },
         "security": [
@@ -1571,28 +1571,6 @@
           "required": true
         },
         "responses": {
-          "406": {
-            "description": "Accept no admite el formato HAL",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 406": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 406,
-                      "error": "Not Acceptable",
-                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
-                      "path": "/api/ventas"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "401": {
             "description": "Token ausente, inválido, vencido o revocado",
             "content": {
@@ -1608,60 +1586,6 @@
                       "status": 401,
                       "error": "Unauthorized",
                       "message": "Se requiere un token de acceso",
-                      "path": "/api/ventas"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Usuario o productos inválidos o inexistentes, ficha incompleta, lista vacía o stock insuficiente",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/ventas"
-                    }
-                  },
-                  "Productos ausentes": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "La venta requiere al menos un producto",
-                      "path": "/api/ventas"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "El rol no tiene permiso o la venta o el usuario no corresponden al cliente",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 403": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
                       "path": "/api/ventas"
                     }
                   }
@@ -1732,6 +1656,60 @@
               }
             }
           },
+          "406": {
+            "description": "Accept no admite el formato HAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 406": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 406,
+                      "error": "Not Acceptable",
+                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+                      "path": "/api/ventas"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Usuario o productos inválidos o inexistentes, ficha incompleta, lista vacía o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Solicitud inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/ventas"
+                    }
+                  },
+                  "Productos ausentes": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "La venta requiere al menos un producto",
+                      "path": "/api/ventas"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Error interno inesperado",
             "content": {
@@ -1747,6 +1725,28 @@
                       "status": 500,
                       "error": "Internal Server Error",
                       "message": "Error interno del servidor",
+                      "path": "/api/ventas"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol no tiene permiso o la venta o el usuario no corresponden al cliente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 403": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
                       "path": "/api/ventas"
                     }
                   }
@@ -1792,6 +1792,237 @@
         }
       }
     },
+    "/api/recompensas/{id}/canjes": {
+      "post": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Canjear puntos de una recompensa",
+        "description": "El titular o ADMIN puede descontar puntos de una recompensa. La cantidad debe ser positiva y no superar el saldo. El servidor bloquea el registro durante la transacción. Devuelve el saldo restante; no crea un comprobante independiente. Repetir la solicitud ejecuta otro canje.",
+        "operationId": "canjearPuntos",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Recompensa cuyo saldo se descontará",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CanjeRecompensaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Canje aplicado y saldo restante con enlaces",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                },
+                "example": {
+                  "id": 1,
+                  "puntos": 60,
+                  "descripcion": "Compra de productos",
+                  "fecha": "2026-12-10T18:00:00",
+                  "usuario": {
+                    "id": 3,
+                    "email": "cliente@example.com",
+                    "nombre": "Usuario",
+                    "apellido": "Prueba",
+                    "telefono": "912345678",
+                    "direccion": "Calle Central 123",
+                    "rol": "CLIENTE"
+                  },
+                  "_links": {
+                    "self": {
+                      "href": "http://localhost:8080/api/recompensas/1"
+                    },
+                    "canjear": {
+                      "href": "http://localhost:8080/api/recompensas/1/canjes"
+                    },
+                    "recompensas-usuario": {
+                      "href": "http://localhost:8080/api/recompensas/usuario/3"
+                    },
+                    "usuario": {
+                      "href": "http://localhost:8080/api/usuarios/3"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recompensa inexistente para ADMIN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 404": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 404,
+                      "error": "Not Found",
+                      "message": "Recurso no encontrado",
+                      "path": "/api/recompensas/2/canjes"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
+                      "path": "/api/recompensas/2/canjes"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente o inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
+                      "path": "/api/recompensas/2/canjes"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cantidad inválida o saldo insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Solicitud inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/recompensas/2/canjes"
+                    }
+                  },
+                  "Saldo insuficiente": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Saldo de puntos insuficiente",
+                      "path": "/api/recompensas/2/canjes"
+                    }
+                  },
+                  "Cantidad inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "El canje requiere entre 1 y 10000 puntos",
+                      "path": "/api/recompensas/2/canjes"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Recompensa ajena o inexistente para el titular",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 403": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
+                      "path": "/api/recompensas/2/canjes"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Accept no admite HAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 406": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 406,
+                      "error": "Not Acceptable",
+                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+                      "path": "/api/recompensas/2/canjes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/recompensas/usuario/{usuarioId}": {
       "get": {
         "tags": [
@@ -1814,21 +2045,65 @@
           }
         ],
         "responses": {
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
+          "400": {
+            "description": "Parámetro mal formado o cuerpo inválido; puntos obligatorios de 1 a 10000 y descripción opcional de hasta 200 caracteres",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 401": {
+                  "Solicitud inválida": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/recompensas/usuario/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
+                      "path": "/api/recompensas/usuario/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Accept no admite el formato HAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 406": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 406,
+                      "error": "Not Acceptable",
+                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
                       "path": "/api/recompensas/usuario/2"
                     }
                   }
@@ -1898,72 +2173,6 @@
               }
             }
           },
-          "400": {
-            "description": "Parámetro mal formado o cuerpo inválido; puntos obligatorios de 1 a 10000 y descripción opcional de hasta 200 caracteres",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/recompensas/usuario/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "406": {
-            "description": "Accept no admite el formato HAL",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 406": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 406,
-                      "error": "Not Acceptable",
-                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
-                      "path": "/api/recompensas/usuario/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
-                      "path": "/api/recompensas/usuario/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "403": {
             "description": "El rol no tiene permiso o la recompensa o el titular no corresponden al solicitante",
             "content": {
@@ -1979,6 +2188,28 @@
                       "status": 403,
                       "error": "Forbidden",
                       "message": "No tiene permisos para este recurso",
+                      "path": "/api/recompensas/usuario/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
                       "path": "/api/recompensas/usuario/2"
                     }
                   }
@@ -2018,7 +2249,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Recompensa"
+                "$ref": "#/components/schemas/RecompensaAsignacionRequest"
               },
               "example": {
                 "puntos": 100,
@@ -2029,6 +2260,82 @@
           "required": true
         },
         "responses": {
+          "400": {
+            "description": "Parámetro mal formado o cuerpo inválido; puntos obligatorios de 1 a 10000 y descripción opcional de hasta 200 caracteres",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Solicitud inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/recompensas/usuario/2"
+                    }
+                  },
+                  "Titular inexistente": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Usuario no encontrado",
+                      "path": "/api/recompensas/usuario/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
+                      "path": "/api/recompensas/usuario/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Accept no admite el formato HAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 406": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 406,
+                      "error": "Not Acceptable",
+                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+                      "path": "/api/recompensas/usuario/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "201": {
             "description": "Recompensa con enlaces",
             "headers": {
@@ -2080,104 +2387,6 @@
               }
             }
           },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
-                      "path": "/api/recompensas/usuario/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Parámetro mal formado o cuerpo inválido; puntos obligatorios de 1 a 10000 y descripción opcional de hasta 200 caracteres",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/recompensas/usuario/2"
-                    }
-                  },
-                  "Titular inexistente": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Usuario no encontrado",
-                      "path": "/api/recompensas/usuario/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "406": {
-            "description": "Accept no admite el formato HAL",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 406": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 406,
-                      "error": "Not Acceptable",
-                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
-                      "path": "/api/recompensas/usuario/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
-                      "path": "/api/recompensas/usuario/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "403": {
             "description": "El rol no tiene permiso o la recompensa o el titular no corresponden al solicitante",
             "content": {
@@ -2193,6 +2402,28 @@
                       "status": 403,
                       "error": "Forbidden",
                       "message": "No tiene permisos para este recurso",
+                      "path": "/api/recompensas/usuario/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
                       "path": "/api/recompensas/usuario/2"
                     }
                   }
@@ -2217,21 +2448,21 @@
         "description": "Disponible para cualquier usuario autenticado. Si no hay productos registrados, devuelve una colección HAL vacía con enlace self.",
         "operationId": "listarProductos",
         "responses": {
-          "406": {
-            "description": "Accept no admite el formato HAL del recurso",
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 406": {
+                  "Error 401": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 406,
-                      "error": "Not Acceptable",
-                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
                       "path": "/api/productos"
                     }
                   }
@@ -2294,6 +2525,28 @@
               }
             }
           },
+          "406": {
+            "description": "Accept no admite el formato HAL del recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 406": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 406,
+                      "error": "Not Acceptable",
+                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+                      "path": "/api/productos"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Error interno inesperado",
             "content": {
@@ -2309,28 +2562,6 @@
                       "status": 500,
                       "error": "Internal Server Error",
                       "message": "Error interno del servidor",
-                      "path": "/api/productos"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
                       "path": "/api/productos"
                     }
                   }
@@ -2376,82 +2607,6 @@
           "required": true
         },
         "responses": {
-          "406": {
-            "description": "Accept no admite el formato HAL del recurso",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 406": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 406,
-                      "error": "Not Acceptable",
-                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
-                      "path": "/api/productos"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Datos inválidos, cuerpo ausente o mal formado, o ya existe un producto con el mismo nombre",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/productos"
-                    }
-                  },
-                  "Nombre repetido": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "El producto ya existe",
-                      "path": "/api/productos"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
-                      "path": "/api/productos"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "401": {
             "description": "Token ausente, inválido, vencido o revocado",
             "content": {
@@ -2518,6 +2673,38 @@
               }
             }
           },
+          "400": {
+            "description": "Datos inválidos, cuerpo ausente o mal formado, o ya existe un producto con el mismo nombre",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Solicitud inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/productos"
+                    }
+                  },
+                  "Nombre repetido": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "El producto ya existe",
+                      "path": "/api/productos"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "403": {
             "description": "El usuario no tiene rol ADMIN",
             "content": {
@@ -2533,6 +2720,50 @@
                       "status": 403,
                       "error": "Forbidden",
                       "message": "No tiene permisos para este recurso",
+                      "path": "/api/productos"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Accept no admite el formato HAL del recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 406": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 406,
+                      "error": "Not Acceptable",
+                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+                      "path": "/api/productos"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
                       "path": "/api/productos"
                     }
                   }
@@ -2643,21 +2874,21 @@
           }
         ],
         "responses": {
-          "403": {
-            "description": "El cliente intenta consultar las mascotas de otro usuario",
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 403": {
+                  "Error 401": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
                       "path": "/api/mascotas/propietario/2"
                     }
                   }
@@ -2680,6 +2911,28 @@
                       "status": 400,
                       "error": "Bad Request",
                       "message": "Solicitud mal formada",
+                      "path": "/api/mascotas/propietario/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El cliente intenta consultar las mascotas de otro usuario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 403": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
                       "path": "/api/mascotas/propietario/2"
                     }
                   }
@@ -2763,28 +3016,6 @@
                 }
               }
             }
-          },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
-                      "path": "/api/mascotas/propietario/2"
-                    }
-                  }
-                }
-              }
-            }
           }
         },
         "security": [
@@ -2837,21 +3068,53 @@
           "required": true
         },
         "responses": {
-          "403": {
-            "description": "El cliente intenta registrar para otra persona",
+          "400": {
+            "description": "Datos inválidos, cuerpo ausente o mal formado, identificador mal formado o propietario inexistente",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 403": {
+                  "Solicitud inválida": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/mascotas/propietario/2"
+                    }
+                  },
+                  "Propietario inexistente": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Propietario no encontrado",
+                      "path": "/api/mascotas/propietario/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
                       "path": "/api/mascotas/propietario/2"
                     }
                   }
@@ -2903,31 +3166,21 @@
               }
             }
           },
-          "400": {
-            "description": "Datos inválidos, cuerpo ausente o mal formado, identificador mal formado o propietario inexistente",
+          "403": {
+            "description": "El cliente intenta registrar para otra persona",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Solicitud inválida": {
+                  "Error 403": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/mascotas/propietario/2"
-                    }
-                  },
-                  "Propietario inexistente": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Propietario no encontrado",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
                       "path": "/api/mascotas/propietario/2"
                     }
                   }
@@ -2956,28 +3209,6 @@
                 }
               }
             }
-          },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
-                      "path": "/api/mascotas/propietario/2"
-                    }
-                  }
-                }
-              }
-            }
           }
         },
         "security": [
@@ -2996,43 +3227,21 @@
         "description": "Listado general reservado a VETERINARIO y ADMIN. Cada registro incluye enlaces de consulta y la colección conserva self. Sin resultados puede omitir _embedded. CLIENTE debe consultar el historial de su mascota.",
         "operationId": "listarTodosLosRegistros",
         "responses": {
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
+          "500": {
+            "description": "Error interno inesperado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 401": {
+                  "Error 500": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
-                      "path": "/api/expedientes"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "El usuario no tiene rol VETERINARIO ni ADMIN",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 403": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
                       "path": "/api/expedientes"
                     }
                   }
@@ -3136,21 +3345,43 @@
               }
             }
           },
-          "500": {
-            "description": "Error interno inesperado",
+          "403": {
+            "description": "El usuario no tiene rol VETERINARIO ni ADMIN",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 500": {
+                  "Error 403": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
+                      "path": "/api/expedientes"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
                       "path": "/api/expedientes"
                     }
                   }
@@ -3213,21 +3444,43 @@
           "required": true
         },
         "responses": {
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
+          "500": {
+            "description": "Error interno inesperado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 401": {
+                  "Error 500": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
+                      "path": "/api/expedientes"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Accept no admite el formato HAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 406": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 406,
+                      "error": "Not Acceptable",
+                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
                       "path": "/api/expedientes"
                     }
                   }
@@ -3250,6 +3503,38 @@
                       "status": 403,
                       "error": "Forbidden",
                       "message": "No tiene permisos para este recurso",
+                      "path": "/api/expedientes"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos clínicos inválidos, parámetros ausentes, mascota o profesional inexistente o profesional sin rol VETERINARIO",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Solicitud inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/expedientes"
+                    }
+                  },
+                  "Profesional inválido": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "El usuario asignado debe tener rol VETERINARIO",
                       "path": "/api/expedientes"
                     }
                   }
@@ -3320,75 +3605,21 @@
               }
             }
           },
-          "406": {
-            "description": "Accept no admite el formato HAL",
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 406": {
+                  "Error 401": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 406,
-                      "error": "Not Acceptable",
-                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
-                      "path": "/api/expedientes"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Datos clínicos inválidos, parámetros ausentes, mascota o profesional inexistente o profesional sin rol VETERINARIO",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/expedientes"
-                    }
-                  },
-                  "Profesional inválido": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "El usuario asignado debe tener rol VETERINARIO",
-                      "path": "/api/expedientes"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
                       "path": "/api/expedientes"
                     }
                   }
@@ -3413,21 +3644,21 @@
         "description": "Listado general reservado a VETERINARIO y ADMIN. Devuelve una colección HAL con enlaces en cada cita y self para el listado. Una colección vacía conserva self y puede omitir _embedded. CLIENTE debe utilizar las consultas de sus propias mascotas.",
         "operationId": "listarTodasLasCitas",
         "responses": {
-          "406": {
-            "description": "Accept no admite el formato HAL del recurso",
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 406": {
+                  "Error 401": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 406,
-                      "error": "Not Acceptable",
-                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
                       "path": "/api/citas"
                     }
                   }
@@ -3435,21 +3666,21 @@
               }
             }
           },
-          "500": {
-            "description": "Error interno inesperado",
+          "403": {
+            "description": "El usuario no tiene rol VETERINARIO ni ADMIN",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 500": {
+                  "Error 403": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
                       "path": "/api/citas"
                     }
                   }
@@ -3511,21 +3742,21 @@
               }
             }
           },
-          "403": {
-            "description": "El usuario no tiene rol VETERINARIO ni ADMIN",
+          "406": {
+            "description": "Accept no admite el formato HAL del recurso",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 403": {
+                  "Error 406": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
+                      "status": 406,
+                      "error": "Not Acceptable",
+                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
                       "path": "/api/citas"
                     }
                   }
@@ -3533,21 +3764,21 @@
               }
             }
           },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
+          "500": {
+            "description": "Error interno inesperado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 401": {
+                  "Error 500": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
                       "path": "/api/citas"
                     }
                   }
@@ -3618,58 +3849,6 @@
           }
         ],
         "responses": {
-          "400": {
-            "description": "Parámetros inválidos, fecha pasada, referencias inexistentes, profesional sin el rol requerido o mismo veterinario con horario ocupado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/citas"
-                    }
-                  },
-                  "Fecha pasada": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "La fecha de la cita es obligatoria y no puede estar en el pasado",
-                      "path": "/api/citas"
-                    }
-                  },
-                  "Rol inválido": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "El usuario asignado debe tener rol VETERINARIO",
-                      "path": "/api/citas"
-                    }
-                  },
-                  "Horario ocupado": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "El empleado ya tiene una cita en ese horario",
-                      "path": "/api/citas"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "201": {
             "description": "Cita creada con enlaces de navegación",
             "headers": {
@@ -3750,28 +3929,6 @@
               }
             }
           },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
-                      "path": "/api/citas"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "401": {
             "description": "Token ausente, inválido, vencido o revocado",
             "content": {
@@ -3787,6 +3944,80 @@
                       "status": 401,
                       "error": "Unauthorized",
                       "message": "Se requiere un token de acceso",
+                      "path": "/api/citas"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros inválidos, fecha pasada, referencias inexistentes, profesional sin el rol requerido o mismo veterinario con horario ocupado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Solicitud inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/citas"
+                    }
+                  },
+                  "Fecha pasada": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "La fecha de la cita es obligatoria y no puede estar en el pasado",
+                      "path": "/api/citas"
+                    }
+                  },
+                  "Rol inválido": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "El usuario asignado debe tener rol VETERINARIO",
+                      "path": "/api/citas"
+                    }
+                  },
+                  "Horario ocupado": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "El empleado ya tiene una cita en ese horario",
+                      "path": "/api/citas"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
                       "path": "/api/citas"
                     }
                   }
@@ -3824,53 +4055,6 @@
           }
         ],
         "responses": {
-          "403": {
-            "description": "El rol no tiene permiso o la venta o el usuario no corresponden al cliente",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 403": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
-                      "path": "/api/ventas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Venta no encontrada; sin cuerpo"
-          },
-          "406": {
-            "description": "Accept no admite el formato HAL",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 406": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 406,
-                      "error": "Not Acceptable",
-                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
-                      "path": "/api/ventas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "400": {
             "description": "Identificador con formato numérico inválido",
             "content": {
@@ -3893,49 +4077,8 @@
               }
             }
           },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
-                      "path": "/api/ventas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
-                      "path": "/api/ventas/2"
-                    }
-                  }
-                }
-              }
-            }
+          "404": {
+            "description": "Venta no encontrada; sin cuerpo"
           },
           "200": {
             "description": "Venta con enlaces de navegación",
@@ -3984,6 +4127,94 @@
                           }
                         ]
                       }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
+                      "path": "/api/ventas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Accept no admite el formato HAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 406": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 406,
+                      "error": "Not Acceptable",
+                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+                      "path": "/api/ventas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El rol no tiene permiso o la venta o el usuario no corresponden al cliente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 403": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
+                      "path": "/api/ventas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
+                      "path": "/api/ventas/2"
                     }
                   }
                 }
@@ -4094,21 +4325,43 @@
               }
             }
           },
-          "403": {
-            "description": "El rol no tiene permiso o la venta o el usuario no corresponden al cliente",
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 403": {
+                  "Error 401": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
+                      "path": "/api/ventas/usuario/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Accept no admite el formato HAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 406": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 406,
+                      "error": "Not Acceptable",
+                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
                       "path": "/api/ventas/usuario/2"
                     }
                   }
@@ -4160,43 +4413,21 @@
               }
             }
           },
-          "406": {
-            "description": "Accept no admite el formato HAL",
+          "403": {
+            "description": "El rol no tiene permiso o la venta o el usuario no corresponden al cliente",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 406": {
+                  "Error 403": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 406,
-                      "error": "Not Acceptable",
-                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
-                      "path": "/api/ventas/usuario/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
                       "path": "/api/ventas/usuario/2"
                     }
                   }
@@ -4257,6 +4488,50 @@
           }
         ],
         "responses": {
+          "500": {
+            "description": "Error interno inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
+                      "path": "/api/recompensas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetro mal formado o cuerpo inválido; puntos obligatorios de 1 a 10000 y descripción opcional de hasta 200 caracteres",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Solicitud inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/recompensas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "401": {
             "description": "Token ausente, inválido, vencido o revocado",
             "content": {
@@ -4366,50 +4641,6 @@
           },
           "404": {
             "description": "Recompensa inexistente consultada por ADMIN; sin cuerpo"
-          },
-          "400": {
-            "description": "Parámetro mal formado o cuerpo inválido; puntos obligatorios de 1 a 10000 y descripción opcional de hasta 200 caracteres",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/recompensas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
-                      "path": "/api/recompensas/2"
-                    }
-                  }
-                }
-              }
-            }
           }
         },
         "security": [
@@ -4439,6 +4670,75 @@
           }
         ],
         "responses": {
+          "500": {
+            "description": "Error interno inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
+                      "path": "/api/recompensas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Eliminación procesada sin cuerpo ni enlaces"
+          },
+          "400": {
+            "description": "Parámetro mal formado o cuerpo inválido; puntos obligatorios de 1 a 10000 y descripción opcional de hasta 200 caracteres",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Solicitud inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/recompensas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El recurso que se intenta eliminar no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 404": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 404,
+                      "error": "Not Found",
+                      "message": "Recurso no encontrado",
+                      "path": "/api/recompensas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "401": {
             "description": "Token ausente, inválido, vencido o revocado",
             "content": {
@@ -4482,75 +4782,6 @@
                 }
               }
             }
-          },
-          "204": {
-            "description": "Eliminación procesada sin cuerpo ni enlaces"
-          },
-          "404": {
-            "description": "El recurso que se intenta eliminar no existe",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 404": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 404,
-                      "error": "Not Found",
-                      "message": "Recurso no encontrado",
-                      "path": "/api/recompensas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Parámetro mal formado o cuerpo inválido; puntos obligatorios de 1 a 10000 y descripción opcional de hasta 200 caracteres",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/recompensas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
-                      "path": "/api/recompensas/2"
-                    }
-                  }
-                }
-              }
-            }
           }
         },
         "security": [
@@ -4584,6 +4815,72 @@
           }
         ],
         "responses": {
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
+                      "path": "/api/productos/stock-bajo"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Falta la cantidad, no es numérica, es negativa o supera 100000",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Solicitud inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/productos/stock-bajo"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El usuario no tiene rol ADMIN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 403": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
+                      "path": "/api/productos/stock-bajo"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "200": {
             "description": "Colección de productos con enlaces; puede estar vacía",
             "content": {
@@ -4661,28 +4958,6 @@
               }
             }
           },
-          "400": {
-            "description": "Falta la cantidad, no es numérica, es negativa o supera 100000",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/productos/stock-bajo"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "500": {
             "description": "Error interno inesperado",
             "content": {
@@ -4698,50 +4973,6 @@
                       "status": 500,
                       "error": "Internal Server Error",
                       "message": "Error interno del servidor",
-                      "path": "/api/productos/stock-bajo"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
-                      "path": "/api/productos/stock-bajo"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "El usuario no tiene rol ADMIN",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 403": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
                       "path": "/api/productos/stock-bajo"
                     }
                   }
@@ -4781,6 +5012,50 @@
           }
         ],
         "responses": {
+          "400": {
+            "description": "Falta la categoría o contiene números o símbolos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Solicitud inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/productos/categoria"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
+                      "path": "/api/productos/categoria"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "406": {
             "description": "Accept no admite el formato HAL del recurso",
             "content": {
@@ -4874,50 +5149,6 @@
                           "href": "http://localhost:8080/api/productos/categoria?categoria=Alimentos"
                         }
                       }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
-                      "path": "/api/productos/categoria"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Falta la categoría o contiene números o símbolos",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/productos/categoria"
                     }
                   }
                 }
@@ -5041,30 +5272,96 @@
           }
         ],
         "responses": {
-          "404": {
-            "description": "Expediente no encontrado"
-          },
-          "406": {
-            "description": "Accept no admite el formato HAL del recurso",
+          "500": {
+            "description": "Error interno inesperado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 406": {
+                  "Error 500": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 406,
-                      "error": "Not Acceptable",
-                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
                       "path": "/api/expedientes/2"
                     }
                   }
                 }
               }
             }
+          },
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
+                      "path": "/api/expedientes/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Identificador con formato numérico inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Solicitud inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/expedientes/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El usuario no tiene rol VETERINARIO ni ADMIN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 403": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
+                      "path": "/api/expedientes/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Expediente no encontrado"
           },
           "200": {
             "description": "Expediente encontrado con enlaces",
@@ -5119,87 +5416,21 @@
               }
             }
           },
-          "400": {
-            "description": "Identificador con formato numérico inválido",
+          "406": {
+            "description": "Accept no admite el formato HAL del recurso",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Solicitud inválida": {
+                  "Error 406": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/expedientes/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
-                      "path": "/api/expedientes/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
-                      "path": "/api/expedientes/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "El usuario no tiene rol VETERINARIO ni ADMIN",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 403": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
+                      "status": 406,
+                      "error": "Not Acceptable",
+                      "message": "Formato de respuesta no admitido. Revisa el encabezado Accept",
                       "path": "/api/expedientes/2"
                     }
                   }
@@ -5235,52 +5466,27 @@
           }
         ],
         "responses": {
-          "403": {
-            "description": "El usuario no tiene rol ADMIN",
+          "404": {
+            "description": "El recurso que se intenta eliminar no existe",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 403": {
+                  "Error 404": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
+                      "status": 404,
+                      "error": "Not Found",
+                      "message": "Recurso no encontrado",
                       "path": "/api/expedientes/2"
                     }
                   }
                 }
               }
             }
-          },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
-                      "path": "/api/expedientes/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "204": {
-            "description": "Eliminación procesada, sin cuerpo"
           },
           "401": {
             "description": "Token ausente, inválido, vencido o revocado",
@@ -5304,21 +5510,24 @@
               }
             }
           },
-          "404": {
-            "description": "El recurso que se intenta eliminar no existe",
+          "204": {
+            "description": "Eliminación procesada, sin cuerpo"
+          },
+          "403": {
+            "description": "El usuario no tiene rol ADMIN",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 404": {
+                  "Error 403": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 404,
-                      "error": "Not Found",
-                      "message": "Recurso no encontrado",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
                       "path": "/api/expedientes/2"
                     }
                   }
@@ -5341,6 +5550,28 @@
                       "status": 400,
                       "error": "Bad Request",
                       "message": "Solicitud mal formada",
+                      "path": "/api/expedientes/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
                       "path": "/api/expedientes/2"
                     }
                   }
@@ -5378,6 +5609,72 @@
           }
         ],
         "responses": {
+          "400": {
+            "description": "Identificador con formato numérico inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Solicitud inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/expedientes/mascota/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
+                      "path": "/api/expedientes/mascota/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CLIENTE intenta consultar una mascota ajena o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 403": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
+                      "path": "/api/expedientes/mascota/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "406": {
             "description": "Accept no admite el formato HAL",
             "content": {
@@ -5446,28 +5743,6 @@
               }
             }
           },
-          "400": {
-            "description": "Identificador con formato numérico inválido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/expedientes/mascota/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "500": {
             "description": "Error interno inesperado",
             "content": {
@@ -5483,50 +5758,6 @@
                       "status": 500,
                       "error": "Internal Server Error",
                       "message": "Error interno del servidor",
-                      "path": "/api/expedientes/mascota/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
-                      "path": "/api/expedientes/mascota/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "CLIENTE intenta consultar una mascota ajena o inexistente",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 403": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
                       "path": "/api/expedientes/mascota/2"
                     }
                   }
@@ -5564,97 +5795,6 @@
           }
         ],
         "responses": {
-          "400": {
-            "description": "El identificador no tiene un formato numérico válido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/citas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Cita no encontrada para el personal autorizado"
-          },
-          "403": {
-            "description": "La cita es ajena o inexistente para el cliente",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 403": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
-                      "path": "/api/citas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
-                      "path": "/api/citas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
-                      "path": "/api/citas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "200": {
             "description": "Cita encontrada con enlaces de navegación",
             "content": {
@@ -5702,6 +5842,97 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
+                      "path": "/api/citas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La cita es ajena o inexistente para el cliente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 403": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
+                      "path": "/api/citas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "El identificador no tiene un formato numérico válido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Solicitud inválida": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/citas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cita no encontrada para el personal autorizado"
+          },
+          "500": {
+            "description": "Error interno inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
+                      "path": "/api/citas/2"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -5731,31 +5962,6 @@
           }
         ],
         "responses": {
-          "400": {
-            "description": "El identificador no tiene un formato numérico válido",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Solicitud inválida": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
-                      "path": "/api/citas/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "204": {
-            "description": "Eliminación procesada, sin contenido de respuesta"
-          },
           "404": {
             "description": "El recurso que se intenta eliminar no existe",
             "content": {
@@ -5800,21 +6006,24 @@
               }
             }
           },
-          "500": {
-            "description": "Error interno inesperado, por ejemplo, una restricción de integridad al eliminar",
+          "204": {
+            "description": "Eliminación procesada, sin contenido de respuesta"
+          },
+          "400": {
+            "description": "El identificador no tiene un formato numérico válido",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 500": {
+                  "Solicitud inválida": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
                       "path": "/api/citas/2"
                     }
                   }
@@ -5837,6 +6046,28 @@
                       "status": 403,
                       "error": "Forbidden",
                       "message": "No tiene permisos para este recurso",
+                      "path": "/api/citas/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno inesperado, por ejemplo, una restricción de integridad al eliminar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
                       "path": "/api/citas/2"
                     }
                   }
@@ -5874,6 +6105,50 @@
           }
         ],
         "responses": {
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
+                      "path": "/api/citas/veterinario/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El usuario no tiene rol VETERINARIO ni ADMIN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 403": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
+                      "path": "/api/citas/veterinario/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "400": {
             "description": "El identificador no tiene un formato numérico válido",
             "content": {
@@ -5889,6 +6164,28 @@
                       "status": 400,
                       "error": "Bad Request",
                       "message": "Solicitud mal formada",
+                      "path": "/api/citas/veterinario/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
                       "path": "/api/citas/veterinario/2"
                     }
                   }
@@ -5950,72 +6247,6 @@
                 }
               }
             }
-          },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
-                      "path": "/api/citas/veterinario/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "El usuario no tiene rol VETERINARIO ni ADMIN",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 403": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
-                      "path": "/api/citas/veterinario/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
-                      "path": "/api/citas/veterinario/2"
-                    }
-                  }
-                }
-              }
-            }
           }
         },
         "security": [
@@ -6047,21 +6278,21 @@
           }
         ],
         "responses": {
-          "400": {
-            "description": "El identificador no tiene un formato numérico válido",
+          "403": {
+            "description": "La mascota es ajena o inexistente para el cliente",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Solicitud inválida": {
+                  "Error 403": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 400,
-                      "error": "Bad Request",
-                      "message": "Solicitud mal formada",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
                       "path": "/api/citas/mascota/2"
                     }
                   }
@@ -6148,28 +6379,6 @@
               }
             }
           },
-          "500": {
-            "description": "Error interno inesperado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 500": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 500,
-                      "error": "Internal Server Error",
-                      "message": "Error interno del servidor",
-                      "path": "/api/citas/mascota/2"
-                    }
-                  }
-                }
-              }
-            }
-          },
           "401": {
             "description": "Token ausente, inválido, vencido o revocado",
             "content": {
@@ -6192,21 +6401,43 @@
               }
             }
           },
-          "403": {
-            "description": "La mascota es ajena o inexistente para el cliente",
+          "400": {
+            "description": "El identificador no tiene un formato numérico válido",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Error 403": {
+                  "Solicitud inválida": {
                     "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
                     "value": {
                       "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Solicitud mal formada",
+                      "path": "/api/citas/mascota/2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 500": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Error interno del servidor",
                       "path": "/api/citas/mascota/2"
                     }
                   }
@@ -6328,6 +6559,50 @@
               }
             }
           },
+          "401": {
+            "description": "Token ausente, inválido, vencido o revocado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 401": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Se requiere un token de acceso",
+                      "path": "/api/citas/entre-fechas"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El usuario no tiene rol VETERINARIO ni ADMIN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Error 403": {
+                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
+                    "value": {
+                      "timestamp": "2026-12-10T18:00:00Z",
+                      "status": 403,
+                      "error": "Forbidden",
+                      "message": "No tiene permisos para este recurso",
+                      "path": "/api/citas/entre-fechas"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "400": {
             "description": "Fecha con formato inválido o parámetro obligatorio ausente",
             "content": {
@@ -6365,50 +6640,6 @@
                       "status": 500,
                       "error": "Internal Server Error",
                       "message": "Error interno del servidor",
-                      "path": "/api/citas/entre-fechas"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "El usuario no tiene rol VETERINARIO ni ADMIN",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 403": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 403,
-                      "error": "Forbidden",
-                      "message": "No tiene permisos para este recurso",
-                      "path": "/api/citas/entre-fechas"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token ausente, inválido, vencido o revocado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Error 401": {
-                    "description": "Ejemplo de una causa posible; el mensaje depende de la solicitud.",
-                    "value": {
-                      "timestamp": "2026-12-10T18:00:00Z",
-                      "status": 401,
-                      "error": "Unauthorized",
-                      "message": "Se requiere un token de acceso",
                       "path": "/api/citas/entre-fechas"
                     }
                   }
@@ -6673,34 +6904,40 @@
           }
         }
       },
-      "Recompensa": {
+      "CanjeRecompensaRequest": {
         "required": [
           "puntos"
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
           "puntos": {
             "maximum": 10000,
             "minimum": 1,
             "type": "integer",
-            "format": "int32"
+            "description": "Puntos que se descontarán del saldo de esta recompensa",
+            "format": "int32",
+            "example": 40
+          }
+        }
+      },
+      "RecompensaAsignacionRequest": {
+        "required": [
+          "puntos"
+        ],
+        "type": "object",
+        "properties": {
+          "puntos": {
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "example": 100
           },
           "descripcion": {
             "maxLength": 200,
             "minLength": 0,
             "pattern": "^(?!.*--)[^<>\"'`;\\\\]*$",
             "type": "string"
-          },
-          "fecha": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "usuario": {
-            "$ref": "#/components/schemas/Usuario"
           }
         }
       },
@@ -6853,6 +7090,25 @@
           }
         }
       },
+      "CollectionModelEntityModelMascota": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "mascotas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
       "EntityModelMascota": {
         "required": [
           "especie",
@@ -6903,25 +7159,6 @@
               "Macho",
               "Hembra"
             ]
-          },
-          "_links": {
-            "$ref": "#/components/schemas/Links"
-          }
-        }
-      },
-      "CollectionModelEntityModelMascota": {
-        "type": "object",
-        "properties": {
-          "_embedded": {
-            "type": "object",
-            "properties": {
-              "mascotas": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/EntityModelMascota"
-                }
-              }
-            }
           },
           "_links": {
             "$ref": "#/components/schemas/Links"
@@ -6992,6 +7229,25 @@
           }
         }
       },
+      "CollectionModelEntityModelProducto": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "productos": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
       "EntityModelProducto": {
         "required": [
           "categoria",
@@ -7035,25 +7291,6 @@
             "minLength": 0,
             "type": "string",
             "description": "El servidor admite letras Unicode separadas por espacio o guion, mediante Bean Validation."
-          },
-          "_links": {
-            "$ref": "#/components/schemas/Links"
-          }
-        }
-      },
-      "CollectionModelEntityModelProducto": {
-        "type": "object",
-        "properties": {
-          "_embedded": {
-            "type": "object",
-            "properties": {
-              "productos": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/EntityModelProducto"
-                }
-              }
-            }
           },
           "_links": {
             "$ref": "#/components/schemas/Links"
@@ -7107,6 +7344,25 @@
           }
         }
       },
+      "CollectionModelEntityModelRecompensa": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "recompensas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
       "EntityModelRecompensa": {
         "required": [
           "puntos"
@@ -7119,7 +7375,7 @@
           },
           "puntos": {
             "maximum": 10000,
-            "minimum": 1,
+            "minimum": 0,
             "type": "integer",
             "format": "int32"
           },
@@ -7135,25 +7391,6 @@
           },
           "usuario": {
             "$ref": "#/components/schemas/Usuario"
-          },
-          "_links": {
-            "$ref": "#/components/schemas/Links"
-          }
-        }
-      },
-      "CollectionModelEntityModelRecompensa": {
-        "type": "object",
-        "properties": {
-          "_embedded": {
-            "type": "object",
-            "properties": {
-              "recompensas": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/EntityModelRecompensa"
-                }
-              }
-            }
           },
           "_links": {
             "$ref": "#/components/schemas/Links"

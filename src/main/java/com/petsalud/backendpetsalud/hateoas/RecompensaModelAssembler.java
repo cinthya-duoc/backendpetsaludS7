@@ -36,6 +36,11 @@ public class RecompensaModelAssembler
                             .obtenerUsuarioPorId(usuarioId)).withRel("usuario")
             );
         }
+        // Descubre la operación mediante POST con body {"puntos": cantidad}; no es un GET.
+        if (recompensa.getId() != null && recompensa.getPuntos() != null && recompensa.getPuntos() > 0) {
+            modelo.add(linkTo(methodOn(RecompensaController.class)
+                    .canjearPuntos(recompensa.getId(), null)).withRel("canjear"));
+        }
         return modelo;
     }
 }

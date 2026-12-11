@@ -10,4 +10,5 @@ public interface RecompensaService {
     Optional<Recompensa> obtenerRecompensaPorId(Long id);
     List<Recompensa> listarRecompensasPorUsuario(Long usuarioId);
     void eliminarRecompensa(Long id);
+    Recompensa canjearPuntos(Long id, Integer puntos);
 }

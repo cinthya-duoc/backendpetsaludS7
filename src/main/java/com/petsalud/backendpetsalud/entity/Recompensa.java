@@ -28,7 +28,8 @@ public class Recompensa {
     private Long id;
 
     @NotNull
-    @Min(value = 1, message = "Mínimo 1 punto")
+    // El saldo puede agotarse mediante un canje; la asignación usa un DTO con mínimo 1.
+    @Min(value = 0, message = "El saldo no puede ser negativo")
     @Max(value = 10000, message = "Máximo 10000 puntos")
     private Integer puntos;
 

@@ -50,4 +50,19 @@ public class RecompensaServiceImpl implements RecompensaService {
         }
         recompensaRepository.deleteById(id);
     }
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public Recompensa canjearPuntos(Long id, Integer puntos) {
+        // Valida también llamadas directas al servicio.
+        if (puntos == null || puntos < 1 || puntos > 10000) {
+            throw new IllegalArgumentException("El canje requiere entre 1 y 10000 puntos");
+        }
+        Recompensa recompensa = recompensaRepository.buscarParaCanje(id)
+                .orElseThrow(() -> new com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException("Recurso no encontrado"));
+        if (recompensa.getPuntos() == null || recompensa.getPuntos() < puntos) {
+            throw new IllegalArgumentException("Saldo de puntos insuficiente");
+        }
+        recompensa.setPuntos(recompensa.getPuntos() - puntos);
+        return recompensaRepository.save(recompensa);
+    }
 }

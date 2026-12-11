@@ -4,7 +4,7 @@ Backend de la Clínica Veterinaria **PetSalud**, desarrollado para **Desarrollo 
 
 La entrega de Semana 8 amplía la documentación OpenAPI e incorpora navegación HATEOAS en **Mascotas, Citas, Expedientes médicos, Productos, Ventas y Recompensas**. Conserva JWT, permisos por rol y propiedad, validaciones y pruebas de las semanas anteriores.
 
-El repositorio y la carpeta local mantienen el nombre `backendpetsaludS7`. El desarrollo actual está en [`documentacion-semana8`](https://github.com/cinthya-duoc/backendpetsaludS7/tree/documentacion-semana8); no se presenta como integrado a `main`. El aporte de Productos del equipo se integró desde `feature/s8` y se complementó con enlaces HAL y pruebas.
+El repositorio y la carpeta local se llaman `backendpetsaludS8`. La entrega de Semana 8 está integrada en [`main`](https://github.com/cinthya-duoc/backendpetsaludS8/tree/main); la rama [`documentacion-semana8`](https://github.com/cinthya-duoc/backendpetsaludS8/tree/documentacion-semana8) conserva su desarrollo. El aporte de Productos del equipo se integró desde `feature/s8` y se complementó con enlaces HAL y pruebas.
 
 ### Entrega actual y resultados
 
@@ -70,14 +70,14 @@ Controles de seguridad implementados:
 Si ya tienes el proyecto, abre una terminal en su carpeta contenedora y entra en él (ajusta únicamente el nombre si tu carpeta es distinta):
 
 ```bash
-cd backendpetsaludS7
+cd backendpetsaludS8
 ```
 
 Para una instalación nueva desde GitHub:
 
 ```bash
-git clone --branch documentacion-semana8 https://github.com/cinthya-duoc/backendpetsaludS7.git backendpetsaludS7
-cd backendpetsaludS7
+git clone --branch documentacion-semana8 https://github.com/cinthya-duoc/backendpetsaludS8.git backendpetsaludS8
+cd backendpetsaludS8
 ```
 
 ### 2. Preparar MySQL
